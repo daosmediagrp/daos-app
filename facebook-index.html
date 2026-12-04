@@ -518,6 +518,31 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
 <section id="blog" class="tabpane">
   <div id="blogFeed"></div>
   <div id="blogPost" style="display:none"></div>
+  <div class="card" id="blogFormCard" style="display:none">
+    <h3>Get a featured blog post &mdash; 5 Pts or $5</h3>
+    <p class="meta">Your post goes live after DAOS reviews it. Payment is 5 points or $5 per post.</p>
+    <input id="bfName" class="finput" type="text" placeholder="Your name / brand" maxlength="100">
+    <input id="bfTitle" class="finput" type="text" placeholder="Post title / headline" maxlength="100">
+    <select id="bfType" class="finput" aria-label="Type">
+      <option value="event">Event</option>
+      <option value="show">Show</option>
+      <option value="song">Song</option>
+      <option value="album">Album</option>
+    </select>
+    <textarea id="bfDesc" class="finput" placeholder="What is it? What should people expect?" maxlength="2000"></textarea>
+    <input id="bfLink" class="finput" type="url" placeholder="Link — tickets, stream, or info page (optional)">
+    <button class="btn" type="button" onclick="goBlogPayStep()">Continue to payment</button>
+    <p id="bfMsg" class="meta"></p>
+    <div id="bfPayStep" class="paystep" style="display:none">
+      <p><strong id="bfPayHead">Step 2 &mdash; pay 5 points or $5.</strong> <span class="cashpay">Pay with bought points right here, or tap below to pay at checkout (opens in a new tab) and enter the email you paid with, so DAOS can match your payment.</span><span class="apppay-note" style="display:none">In the app, submissions are paid with points.</span></p>
+      <button class="btn dark" type="button" onclick="payBlogWithPoints()">Pay with 5 points</button>
+      <button class="btn cashpay" type="button" onclick="openBlogPayLink()">Pay $5 at checkout</button>
+      <input id="bfPayerEmail" class="finput cashpay" type="email" placeholder="Email you paid with" style="margin-top:8px">
+      <button class="btn" type="button" onclick="submitBlogFeature()">I&rsquo;ve paid &mdash; submit my post</button>
+      <p class="meta cashpay">DAOS checks the email against your order before your post goes live.</p>
+      <p class="meta apppay-note" style="display:none">No points yet? Get them in the Shop tab.</p>
+    </div>
+  </div>
 </section>
 <section id="music" class="tabpane">
   <div class="card"><h3>Jake Northfa$e</h3><p><strong>&ldquo;The Apartheid - Remix&rdquo; ft. Killah Priest</strong></p><a class="btn" href="https://open.spotify.com/artist/6xDnOObztkl0OsrihKaP5C">Jake Northfa$e on Spotify</a><p class="meta">Instagram: @deadlyartofsurvival &middot; @jakethenorthfase</p></div>
@@ -2680,6 +2705,8 @@ function applyNativePayRules(){
   if (sh) sh.textContent = 'Step 2 — pay 5 points.';
   var eh = document.getElementById('evPayHead');
   if (eh) eh.textContent = 'Step 2 — pay 5 points.';
+  var bh = document.getElementById('bfPayHead');
+  if (bh) bh.textContent = 'Step 2 — pay 5 points.';
 }
 function spendBoughtPoints(n, what){
   if (!currentUser) return false;
@@ -2717,6 +2744,20 @@ function payEventWithPoints(){
   var em = document.getElementById('evPayerEmail');
   if (em && currentUser.email) em.value = currentUser.email;
   if (msg) msg.textContent = 'Paid with 5 points — now tap "I\'ve paid — submit my listing".';
+  renderMyPointsBox();
+}
+function payBlogWithPoints(){
+  var msg = document.getElementById('bfMsg');
+  if (!currentUser) { openAuthModal(); return; }
+  if (window.__blogPaidWithPoints) { if (msg) msg.textContent = 'Already paid with points — submit your post.'; return; }
+  if (!spendBoughtPoints(5, 'blog_submission')) {
+    if (msg) msg.textContent = 'Not enough bought points (you have ' + (localPointsLoad().bought || 0) + ') — get points in the Shop tab.';
+    return;
+  }
+  window.__blogPaidWithPoints = true;
+  var em = document.getElementById('bfPayerEmail');
+  if (em && currentUser.email) em.value = currentUser.email;
+  if (msg) msg.textContent = "Paid with 5 points — now tap I've paid — submit my post.";
   renderMyPointsBox();
 }
 function buyPoints(idx){
@@ -3940,6 +3981,7 @@ function clearCheckinResult(){
    verified — the site cannot check it. */
 var STRIPE_EVENT_PAYMENT_LINK = 'https://deadlyartofsurvival.com/cart/50873011306658:1'; /* $5 event listing — Shopify checkout permalink. Jake matches the payer email against the Shopify order when approving. */
 var STRIPE_SONG_PAYMENT_LINK = 'https://deadlyartofsurvival.com/cart/50873011732642:1';  /* $5 song submission — Shopify checkout permalink. Jake matches the payer email against the Shopify order when approving. */
+var STRIPE_BLOG_PAYMENT_LINK = 'https://deadlyartofsurvival.com/cart/51069342449826:1';  /* $5 featured blog post — Shopify checkout permalink. Jake matches the payer email against the Shopify order when approving. */
 var AD_SHOPIFY_PAYMENT_LINK = 'https://deadlyartofsurvival.com/cart/50911689965730:1';  /* $5 Ad Board — Shopify checkout permalink, used on the WEB only. Inside the app the Ad Board is a native Apple In-App Purchase (Jake, Nov 18, 2026). */
 var AD_IAP_PRODUCT_ID = 'com.daosmedia.app.adboard';  /* App Store Connect IAP (consumable, $4.99 tier) — must exist in App Store Connect before in-app buys work. */
 var EVENT_TYPE_LABELS = {event: 'Event', seminar: 'Seminar', tournament: 'Tournament'};
@@ -4362,6 +4404,81 @@ async function submitEvent(){
   if (pay) pay.style.display = 'none';
   loadCommunityEvents();
 }
+function openBlogForm(){
+  if (!paidGuard()) return;
+  var tabs = document.querySelectorAll('#tabs button');
+  showTab('blog', tabs[6]);
+  showBlogFeed();
+  var card = document.getElementById('blogFormCard');
+  if (!card) return;
+  var pay = document.getElementById('bfPayStep');
+  if (pay) pay.style.display = 'none';
+  var msg = document.getElementById('bfMsg');
+  if (msg) msg.textContent = '';
+  card.style.display = 'block';
+  if (card.scrollIntoView) card.scrollIntoView({behavior: 'smooth'});
+}
+function goBlogPayStep(){
+  applyNativePayRules();
+  var msg = document.getElementById('bfMsg');
+  var name = document.getElementById('bfName').value.trim();
+  var title = document.getElementById('bfTitle').value.trim();
+  var link = document.getElementById('bfLink').value.trim();
+  if (!name) { if (msg) msg.textContent = 'Add your name or brand first.'; return; }
+  if (!title) { if (msg) msg.textContent = 'Add your post title first.'; return; }
+  if (link && !isHttpUrl(link)) { if (msg) msg.textContent = 'That link does not look right — it should start with http:// or https://.'; return; }
+  if (msg) msg.textContent = '';
+  var pay = document.getElementById('bfPayStep');
+  if (pay) { pay.style.display = 'block'; if (pay.scrollIntoView) pay.scrollIntoView({behavior: 'smooth'}); }
+}
+function openBlogPayLink(){
+  var msg = document.getElementById('bfMsg');
+  if (!STRIPE_BLOG_PAYMENT_LINK) {
+    if (msg) msg.textContent = 'Payments open soon — DAOS is still setting up the $5 payment link. Check back soon.';
+    return;
+  }
+  openExternal(STRIPE_BLOG_PAYMENT_LINK);
+}
+async function submitBlogFeature(){
+  var msg = document.getElementById('bfMsg');
+  var email = document.getElementById('bfPayerEmail').value.trim();
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { if (msg) msg.textContent = 'Enter the email you paid with — DAOS matches it against your order.'; return; }
+  if (!supabaseClient || !currentUser) { openAuthModal(); return; }
+  var name = document.getElementById('bfName').value.trim();
+  var title = document.getElementById('bfTitle').value.trim();
+  if (!name || !title) { if (msg) msg.textContent = 'Fill in your name and post title first.'; return; }
+  if (msg) msg.textContent = 'Submitting…';
+  var row = {
+    user_id: currentUser.id,
+    name: name,
+    type: document.getElementById('bfType').value,
+    title: title,
+    description: document.getElementById('bfDesc').value.trim(),
+    link: document.getElementById('bfLink').value.trim() || null,
+    status: 'submitted',
+    payer_email: email,
+    payment_ref: window.__blogPaidWithPoints ? 'points-5' : null
+  };
+  var res = await supabaseClient.from('blog_submissions').insert(row);
+  if (res.error) {
+    var em = res.error.message || '';
+    if (/does not exist|could not find|violates check constraint|row-level security/i.test(em)) {
+      if (msg) msg.textContent = 'Featured blog posts open as soon as the DAOS update lands — nothing was saved yet. Try again soon.';
+    } else {
+      if (msg) msg.textContent = em;
+    }
+    return;
+  }
+  window.__blogPaidWithPoints = false;
+  if (msg) msg.textContent = 'Submitted — DAOS will review your post. It goes live after approval.';
+  document.getElementById('bfName').value = '';
+  document.getElementById('bfTitle').value = '';
+  document.getElementById('bfDesc').value = '';
+  document.getElementById('bfLink').value = '';
+  document.getElementById('bfPayerEmail').value = '';
+  var pay = document.getElementById('bfPayStep');
+  if (pay) pay.style.display = 'none';
+}
 function eventCardHtml(ev){
   var label = EVENT_TYPE_LABELS[ev.type] || 'Event';
   var when = ev.event_date ? new Date(ev.event_date).toLocaleString() : '';
@@ -4609,8 +4726,8 @@ function renderBlogFeed(){
       +'<p>'+escapeHtml(p.excerpt)+'</p></div>'+thumb+'</div>';
   }).join('')
   + '<div class="card"><h3>Get a featured blog post</h3>'
-  + '<p>Promote an event, a show, a song, or an album to the whole DAOS community. Get featured on the DAOS blog &mdash; earn it with <strong>500 DAOS Points</strong> or apply to be featured. All blog posts go under review before they go live.</p>'
-  + '<a class="btn" style="display:block;text-align:center" href="https://deadlyartofsurvival.com/pages/apply-to-be-in-our-magazine">Get a featured blog post</a></div>';
+  + '<p>Promote an event, a show, a song, or an album to the whole DAOS community. Get featured on the DAOS blog &mdash; <strong>5 Pts or $5</strong> per post. All blog posts go under review before they go live.</p>'
+  + '<button class="btn" style="display:block;width:100%" type="button" onclick="openBlogForm()">Get a featured blog post &mdash; 5 Pts or $5</button></div>';
 }
 function showBlogFeed(){
   var feed=document.getElementById('blogFeed');
@@ -4625,6 +4742,7 @@ function openBlogPost(slug){
   if(!post)return;
   if(!p){showBlogFeed();return;}
   if(feed)feed.style.display='none';
+  var bfCard=document.getElementById('blogFormCard'); if(bfCard)bfCard.style.display='none';
   post.style.display='block';
   var cover=p.image?'<img class="blogcover" src="'+escapeHtml(p.image)+'" alt="">':'';
   post.innerHTML='<div class="card">'
