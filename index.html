@@ -4605,7 +4605,10 @@ function renderBlogFeed(){
       +'<div class="blogtx">'+feat+'<h3>'+escapeHtml(p.title)+'</h3>'
       +'<p class="meta">DAOS Magazine &middot; '+escapeHtml(p.date)+'</p>'
       +'<p>'+escapeHtml(p.excerpt)+'</p></div>'+thumb+'</div>';
-  }).join('');
+  }).join('')
+  + '<div class="card"><h3>Get a featured blog post</h3>'
+  + '<p>Want your story on the DAOS blog? Get featured in front of the whole DAOS community &mdash; earn it with <strong>500 DAOS Points</strong> or apply to be featured. Every feature is reviewed by DAOS first.</p>'
+  + '<a class="btn" style="display:block;text-align:center" href="https://deadlyartofsurvival.com/pages/apply-to-be-in-our-magazine">Get a featured blog post</a></div>';
 }
 function showBlogFeed(){
   var feed=document.getElementById('blogFeed');
