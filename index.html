@@ -631,6 +631,24 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
   </div>
   <div id="artistDetail" style="display:none"></div>
   <div class="card"><h3>Top Artists</h3><div id="rankArtists"><p class="meta">Loading&hellip;</p></div></div>
+  <div class="card" id="artistSubmitCard">
+    <h3>Submit to be placed in Top Artists</h3>
+    <p class="meta">Artists: submit your name, bio, genre, and a song for DAOS review. Approved artists are placed in the Top Artists rankings above. Nothing publishes automatically.</p>
+    <div id="artistSubmitLogin"><p>Log in to submit for placement in Top Artists.</p><button class="btn" type="button" onclick="openAuthModal()">Log in / Sign up</button></div>
+    <div id="artistSubmitForm" style="display:none">
+      <p id="asStatus" class="meta"></p>
+      <input id="asName" class="finput" type="text" placeholder="Artist name" maxlength="100">
+      <textarea id="asBio" class="finput" placeholder="Short bio — who you are, where you're from, your sound" maxlength="2000"></textarea>
+      <input id="asGenre" class="finput" type="text" placeholder="Genre, e.g. Hip-Hop" maxlength="100">
+      <input id="asSong" class="finput" type="text" placeholder="Song title" maxlength="100">
+      <input id="asLink" class="finput" type="url" placeholder="Streaming link — Spotify, YouTube, or SoundCloud">
+      <label class="meta" for="asPhoto">Photo (jpg or png)</label>
+      <input id="asPhoto" class="finput" type="file" accept="image/*">
+      <p id="asPhotoNote" class="meta"></p>
+      <button class="btn" type="button" onclick="submitArtistReview()">Save &amp; submit for review</button>
+      <p id="asMsg" class="meta"></p>
+    </div>
+  </div>
   <div class="card"><h3>Top Members</h3><div id="rankMembers"><p class="meta">Loading&hellip;</p></div></div>
 </section>
 <section id="videos" class="tabpane">
@@ -817,6 +835,7 @@ async function refreshAuth(){
     loadSuggestions();
     loadRankings();
     loadMyProfile();
+    loadMyArtistSubmission();
     loadNotifications(false);
     applyGate();
     if (typeof openDeepLink === 'function') openDeepLink();
@@ -825,6 +844,7 @@ async function refreshAuth(){
        no gate, and the feed loads for visitors (Nov 18). */
     applyGate();
     if (!isNativeApp()) { loadMemberPosts(); loadSuggestions(); renderMyCardBox(); }
+    loadMyArtistSubmission();
     btn.textContent = 'Log in';
     btn.onclick = openAuthModal;
     document.getElementById('composerForm').style.display = 'none';
@@ -2109,6 +2129,100 @@ function shareArtist(slug, btn){
   var a = findRankedArtist(slug);
   shareLink('DAOS Artist', 'Vote for ' + (a ? a.name : 'this artist') + ' in the DAOS Top Artists rankings:', artistUrl(slug), btn);
 }
+/* ---- Artist "submit to be placed" (Top Artists rankings review) ----
+   Mirrors the martial artist profile form: logged-in members submit
+   artist name, bio, genre, a song + streaming link, and a photo.
+   Rows land in song_submissions with status 'pending' (needs
+   supabase/artist-submit-review.sql — bio/genre/photo_url columns,
+   'pending' in the status check, insert policy). Jake places an
+   artist by flipping the row to 'selected' in the dashboard. The
+   paid $5 Add Your Song flow is separate and untouched. */
+var myArtistSubId = null;
+var myArtistSubStatus = null;
+var myArtistPhotoUrl = null;
+async function loadMyArtistSubmission(){
+  var loginBox = document.getElementById('artistSubmitLogin');
+  var formBox = document.getElementById('artistSubmitForm');
+  if (!loginBox || !formBox) return;
+  if (!supabaseClient) { loginBox.style.display = 'block'; formBox.style.display = 'none'; return; }
+  var sess = await supabaseClient.auth.getSession();
+  var user = sess.data && sess.data.session && sess.data.session.user;
+  if (!user) { loginBox.style.display = 'block'; formBox.style.display = 'none'; myArtistSubId = null; myArtistSubStatus = null; return; }
+  loginBox.style.display = 'none'; formBox.style.display = 'block';
+  var statusEl = document.getElementById('asStatus');
+  var res = await supabaseClient.from('song_submissions').select('id,artist_name,song_title,stream_url,status,bio,genre,photo_url,created_at').eq('user_id', user.id).order('created_at', {ascending: false}).limit(1);
+  if (res.error) res = await supabaseClient.from('song_submissions').select('id,artist_name,song_title,stream_url,status,created_at').eq('user_id', user.id).order('created_at', {ascending: false}).limit(1);
+  if (res.error) { if (statusEl) statusEl.textContent = 'Could not load your submission: ' + res.error.message; return; }
+  var rows = res.data || [];
+  var s = rows.length ? rows[0] : null;
+  if (s) {
+    myArtistSubId = s.id; myArtistSubStatus = s.status; myArtistPhotoUrl = s.photo_url || null;
+    document.getElementById('asName').value = s.artist_name || '';
+    document.getElementById('asSong').value = s.song_title || '';
+    document.getElementById('asLink').value = s.stream_url || '';
+    var bioEl = document.getElementById('asBio');
+    if (bioEl) bioEl.value = s.bio || '';
+    var genreEl = document.getElementById('asGenre');
+    if (genreEl) genreEl.value = s.genre || '';
+    var note = document.getElementById('asPhotoNote');
+    if (note) note.textContent = s.photo_url ? 'Current photo is set — choose a new file to replace it.' : 'No photo yet — add one so fans see your face.';
+    var labels = {pending: 'Submitted — waiting for DAOS review.', submitted: 'Submitted — waiting for DAOS review.', selected: 'Placed — you are in the Top Artists rankings.', rejected: 'Not approved — update your info and submit again.'};
+    if (statusEl) statusEl.textContent = 'Status: ' + (labels[s.status] || s.status);
+  } else {
+    myArtistSubId = null; myArtistSubStatus = null; myArtistPhotoUrl = null;
+    if (statusEl) statusEl.textContent = 'No submission yet — fill this in and submit it for review.';
+  }
+}
+async function submitArtistReview(){
+  var msg = document.getElementById('asMsg');
+  var name = document.getElementById('asName').value.trim();
+  var bio = document.getElementById('asBio').value.trim();
+  var genre = document.getElementById('asGenre').value.trim();
+  var song = document.getElementById('asSong').value.trim();
+  var link = document.getElementById('asLink').value.trim();
+  if (!name) { if (msg) msg.textContent = 'Add your artist name first.'; return; }
+  if (!song) { if (msg) msg.textContent = 'Add your song title.'; return; }
+  if (!link || !isHttpUrl(link)) { if (msg) msg.textContent = 'Add a streaming link — Spotify, YouTube, or SoundCloud (starting with http:// or https://).'; return; }
+  if (!supabaseClient) { if (msg) msg.textContent = 'Submissions are not connected yet.'; return; }
+  var sess = await supabaseClient.auth.getSession();
+  var user = sess.data && sess.data.session && sess.data.session.user;
+  if (!user) { if (msg) msg.textContent = 'Log in first.'; openAuthModal(); return; }
+  if (msg) msg.textContent = 'Saving…';
+  var photoUrl = myArtistPhotoUrl;
+  var fileInput = document.getElementById('asPhoto');
+  var file = fileInput && fileInput.files && fileInput.files[0];
+  if (file) {
+    if (file.size > 5 * 1024 * 1024) { if (msg) msg.textContent = 'Photo must be under 5 MB.'; return; }
+    var cleanName = file.name.replace(/[^A-Za-z0-9._-]+/g, '_');
+    var path = user.id + '/' + Date.now() + '-' + cleanName;
+    var up = await supabaseClient.storage.from('profile-photos').upload(path, file, {upsert: false});
+    if (up.error) { if (msg) msg.textContent = 'Photo upload failed: ' + up.error.message; return; }
+    var pub = supabaseClient.storage.from('profile-photos').getPublicUrl(path);
+    photoUrl = pub.data && pub.data.publicUrl;
+  }
+  var row = {user_id: user.id, artist_name: name, song_title: song, stream_url: link, bio: bio || null, genre: genre || null, photo_url: photoUrl || null};
+  var res;
+  if (myArtistSubId && myArtistSubStatus === 'pending') {
+    res = await supabaseClient.from('song_submissions').update(row).eq('id', myArtistSubId);
+  } else {
+    row.status = 'pending';
+    res = await supabaseClient.from('song_submissions').insert(row).select('id').single();
+    if (!res.error && res.data) { myArtistSubId = res.data.id; myArtistSubStatus = 'pending'; }
+  }
+  if (res.error) {
+    var em = res.error.message || '';
+    if (/column .* does not exist|could not find the .* column|violates check constraint|row-level security/i.test(em)) {
+      if (msg) msg.textContent = 'Artist submissions open as soon as the DAOS update lands — nothing was saved yet. Try again soon.';
+    } else {
+      if (msg) msg.textContent = em;
+    }
+    return;
+  }
+  if (msg) msg.textContent = 'Saved — your submission is in for DAOS review. Approved artists are placed in Top Artists.';
+  if (fileInput) fileInput.value = '';
+  myArtistPhotoUrl = photoUrl;
+  loadMyArtistSubmission();
+}
 var myProfileId = null;
 var myProfilePhotoUrl = null;
 async function loadMyProfile(){
@@ -3225,17 +3339,18 @@ function renderMyCardBox(){
    function itself re-checks staff server-side, so a non-staff caller
    never gets ticket data even if this is called by mistake. */
 async function staffTicketLookup(key){
-  if (!supabaseClient || !currentUser) return null;
+  if (!supabaseClient) return {error: 'Ticket lookup is not connected yet.'};
+  if (!currentUser) return {error: 'Log in to see ticket status.'};
   var sess = await supabaseClient.auth.getSession();
   var jwt = sess.data && sess.data.session && sess.data.session.access_token;
-  if (!jwt) return null;
+  if (!jwt) return {error: 'Your session expired — log in again to see ticket status.'};
   var res = await supabaseClient.functions.invoke('check-ticket', {
     headers: { Authorization: 'Bearer ' + jwt },
     body: {action: 'lookup', token: key.token, code: key.code}
   });
   if (res.error) return {error: res.error.message || 'Ticket lookup failed.'};
   if (res.data && res.data.error) return {error: res.data.error};
-  return res.data || null;
+  return res.data || {error: 'Ticket lookup returned no data — try again in a moment.'};
 }
 function ticketHtml(data, token, ownerView){
   if (!data || !data.ticket) return '';
@@ -3262,7 +3377,11 @@ async function loadTicketIntoBox(boxId, key){
   var box = document.getElementById(boxId);
   if (!box) return;
   var data = await staffTicketLookup(key);
-  if (!data) return;
+  if (!data) {
+    box.style.display = 'block';
+    box.innerHTML = '<p class="meta">' + (boxId === 'myCardTicket' ? 'Log in to see your ticket status.' : 'Ticket status unavailable — try again in a moment.') + '</p>';
+    return;
+  }
   if (data.error) {
     box.style.display = 'block';
     box.innerHTML = '<p class="meta">Ticket status unavailable: ' + escapeHtml(data.error) + '</p>';
@@ -3276,7 +3395,16 @@ async function loadTicketIntoBox(boxId, key){
     token = pr.data ? pr.data.card_token : '';
   }
   var html = ticketHtml(data, token, boxId === 'myCardTicket');
-  if (!html) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  if (!html) {
+    // The function returned the public profile only (no ticket block):
+    // the caller was not recognized as the card owner or staff. Say so
+    // instead of hiding the box — a silent empty box reads as "no ticket".
+    box.style.display = 'block';
+    box.innerHTML = '<p class="meta">' + (boxId === 'myCardTicket'
+      ? 'We could not confirm your ticket status — log out and back in, then check again. Bought with a different email? Claim it below with your order number.'
+      : 'Ticket status unavailable for this card.') + '</p>';
+    return;
+  }
   box.style.display = 'block';
   box.innerHTML = html;
 }
@@ -3607,6 +3735,7 @@ async function startScanCamera(){
     if (msg) msg.textContent = '';
   } catch (e) {
     scanScannerOn = false;
+    if (scanScanner) { try { scanScanner.clear(); } catch (_e2) {} scanScanner = null; }
     if (msg) msg.textContent = 'Camera scanner could not load — type the short code instead. (' + (e && e.message ? e.message : 'scanner unavailable') + ')';
   }
 }
@@ -3719,6 +3848,7 @@ async function startCheckinScanner(){
     if (msg) msg.textContent = '';
   } catch (e) {
     checkinScannerOn = false;
+    if (checkinScanner) { try { checkinScanner.clear(); } catch (_e2) {} checkinScanner = null; }
     if (msg) msg.textContent = 'Camera scanner could not load — use the short code below. (' + (e && e.message ? e.message : 'scanner unavailable') + ')';
   }
 }
