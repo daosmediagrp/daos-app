@@ -3386,7 +3386,6 @@ function cardBoxHtml(p, opts){
     '<p class="cardcode">' + escapeHtml(code) + '</p>' +
     '<p class="meta">Show this code at the door if the QR will not scan.</p>' +
     (p.card_token ? '<div class="cardactions"><button class="btn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="saveCardContact(\'' + escapeHtml(p.card_token) + '\', this)">&#8681; Save Contact</button></div>' +
-    '<div class="cardactions"><button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="openMuseMoment(\'' + escapeHtml(p.id || '') + '\')">&#9876; Show Muse your card</button></div>' +
     (opts.mine && p.card_token ? '<div class="cardactions"><button class="btn dark" type="button" style="width:100%;padding:13px;font-size:16px" onclick="addToWallet()">Add to Apple Wallet</button><p class="meta" id="walletMsg"></p></div>' : '') +
     '<div class="sharerow">' +
     '<button class="sbtn" type="button" onclick="shareCardLink(\'' + escapeHtml(p.card_token) + '\', this)"><span class="sic red">&#128228;</span>Share</button>' +
@@ -5006,16 +5005,16 @@ function renderMuseCardBox(){
   var box = document.getElementById('museCardBox');
   if (!box) return;
   if (myProfile && myProfile.card_token) {
-    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show Muse your card</h3>' +
+    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show your Muse card</h3>' +
       '<p class="meta">Muse recognizes you — your aura flares and your blade is issued. Blades grow with earned points: 100 steel, 500 named, 5,000 legendary.</p>' +
-      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="openMuseMoment(\'' + escapeHtml(myProfile.id) + '\')">&#9876; Show Muse your card</button></div>';
+      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="openMuseMoment(\'' + escapeHtml(myProfile.id) + '\')">Show your Muse card</button></div>';
   } else if (currentUser) {
-    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show Muse your card</h3>' +
+    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show your Muse card</h3>' +
       '<p class="meta">Create your profile below and your DAOS Card is issued automatically — then show it to Muse.</p></div>';
   } else {
-    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show Muse your card</h3>' +
+    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show your Muse card</h3>' +
       '<p class="meta">Have a DAOS Card? Show it to Muse and be recognized — aura, blade and all.</p>' +
-      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="museCodeEntry()">&#9876; Show Muse your card</button></div>';
+      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="museCodeEntry()">Show your Muse card</button></div>';
   }
 }
 function openDeepLink(){
