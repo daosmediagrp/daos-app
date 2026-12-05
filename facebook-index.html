@@ -323,7 +323,7 @@ select.finput{appearance:auto}
 .catbadge{display:inline-block;background:#E10600;color:#fff;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:10px;letter-spacing:1px;text-transform:uppercase;margin-left:6px;vertical-align:middle}
 .rank-share{margin-top:10px}
 
-/* ---- Show Muse your card: aura + sword moment (Dec 4, 2026) ---- */
+/* ---- Connect Your Card To Muse: aura + sword moment (Dec 4, 2026) ---- */
 .musebtn{background:#E10600;color:#fff}
 .muse-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(225,6,0,.24),rgba(0,0,0,.94) 62%)}
 .muse-overlay.muse-t1{background:radial-gradient(circle at 50% 42%,rgba(225,6,0,.34),rgba(0,0,0,.94) 62%)}
@@ -4825,7 +4825,7 @@ function sharePost(slug,btn){
   }catch(e){fallbackCopy(url);done();}
 }
 
-/* ---- Show Muse your card: aura + sword moment (Dec 4, 2026) ----
+/* ---- Connect Your Card To Muse: aura + sword moment (Dec 4, 2026) ----
    Display-only: blade tier is computed from earned points (own card,
    readable under RLS) and/or member_title. Persisting the issued
    blade needs supabase/member-blade.sql (Jake runs it). */
@@ -4958,7 +4958,7 @@ function museCodeEntry(){
   el.className = 'muse-overlay muse-t0';
   el.innerHTML =
     '<div class="muse-stage">' +
-      '<div class="muse-eyebrow">Show Muse your card</div>' +
+      '<div class="muse-eyebrow">Connect Your Card To Muse</div>' +
       '<p class="muse-bio">Enter your DAOS Card code — Muse recognizes you from the same member records the door scanner uses.</p>' +
       '<input id="museCodeInput" class="finput muse-code-input" type="text" placeholder="Card code" autocomplete="off" autocapitalize="characters" maxlength="40">' +
       '<button class="btn musebtn" type="button" onclick="museLookupCode(this)">Show my card</button>' +
@@ -5005,16 +5005,16 @@ function renderMuseCardBox(){
   var box = document.getElementById('museCardBox');
   if (!box) return;
   if (myProfile && myProfile.card_token) {
-    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show your Muse card</h3>' +
+    box.innerHTML = '<div class="card" style="text-align:center"><h3>Connect Your Card To Muse</h3>' +
       '<p class="meta">Muse recognizes you — your aura flares and your blade is issued. Blades grow with earned points: 100 steel, 500 named, 5,000 legendary.</p>' +
-      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="openMuseMoment(\'' + escapeHtml(myProfile.id) + '\')">Show your Muse card</button></div>';
+      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="openMuseMoment(\'' + escapeHtml(myProfile.id) + '\')">Connect Your Card To Muse</button></div>';
   } else if (currentUser) {
-    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show your Muse card</h3>' +
+    box.innerHTML = '<div class="card" style="text-align:center"><h3>Connect Your Card To Muse</h3>' +
       '<p class="meta">Create your profile below and your DAOS Card is issued automatically — then show it to Muse.</p></div>';
   } else {
-    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show your Muse card</h3>' +
+    box.innerHTML = '<div class="card" style="text-align:center"><h3>Connect Your Card To Muse</h3>' +
       '<p class="meta">Have a DAOS Card? Show it to Muse and be recognized — aura, blade and all.</p>' +
-      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="museCodeEntry()">Show your Muse card</button></div>';
+      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="museCodeEntry()">Connect Your Card To Muse</button></div>';
   }
 }
 function openDeepLink(){
