@@ -323,6 +323,44 @@ select.finput{appearance:auto}
 .catbadge{display:inline-block;background:#E10600;color:#fff;font-size:11px;font-weight:bold;padding:2px 8px;border-radius:10px;letter-spacing:1px;text-transform:uppercase;margin-left:6px;vertical-align:middle}
 .rank-share{margin-top:10px}
 
+/* ---- Show Muse your card: aura + sword moment (Dec 4, 2026) ---- */
+.musebtn{background:#E10600;color:#fff}
+.muse-overlay{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(225,6,0,.24),rgba(0,0,0,.94) 62%)}
+.muse-overlay.muse-t1{background:radial-gradient(circle at 50% 42%,rgba(225,6,0,.34),rgba(0,0,0,.94) 62%)}
+.muse-overlay.muse-t2{background:radial-gradient(circle at 50% 42%,rgba(225,6,0,.4),rgba(20,8,0,.95) 62%)}
+.muse-overlay.muse-t3{background:radial-gradient(circle at 50% 42%,rgba(255,60,40,.5),rgba(10,0,0,.96) 64%)}
+.muse-rays{position:absolute;left:50%;top:42%;width:140vmax;height:140vmax;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,transparent 0 12deg,rgba(225,6,0,.10) 12deg 24deg);opacity:0;pointer-events:none}
+.muse-t2 .muse-rays,.muse-t3 .muse-rays{opacity:1;animation:museSpin 16s linear infinite}
+.muse-t3 .muse-rays{animation-duration:9s}
+@keyframes museSpin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.muse-ring{position:absolute;left:50%;top:42%;border-radius:50%;border:2px solid rgba(225,6,0,.55);transform:translate(-50%,-50%);pointer-events:none;animation:musePulse 2.8s ease-in-out infinite}
+.muse-ring.r1{width:260px;height:260px}
+.muse-ring.r2{width:360px;height:360px;animation-delay:.5s;opacity:.7}
+.muse-ring.r3{width:470px;height:470px;animation-delay:1s;opacity:.45}
+.muse-t2 .muse-ring{border-color:rgba(245,179,1,.55)}
+.muse-t3 .muse-ring{border-color:rgba(255,210,63,.7);box-shadow:0 0 34px rgba(225,6,0,.55),inset 0 0 34px rgba(225,6,0,.35)}
+@keyframes musePulse{0%,100%{transform:translate(-50%,-50%) scale(.94)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+.muse-stage{position:relative;z-index:2;width:100%;max-width:460px;text-align:center;color:#fff;animation:museRise .5s ease both;max-height:92vh;overflow-y:auto;padding:6px 2px}
+@keyframes museRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.muse-eyebrow{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#ffb3b0;margin-bottom:12px}
+.muse-avatar{display:flex;justify-content:center;margin-bottom:8px}
+.muse-avatar .avatar{border:3px solid #E10600;box-shadow:0 0 26px rgba(225,6,0,.65)}
+.muse-name{margin:4px 0 6px;font-size:28px}
+.muse-bio{color:#ddd;max-width:380px;margin:8px auto 0;line-height:1.45}
+.muse-aura-label{margin-top:14px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ffd23f}
+.muse-blade-wrap{margin:10px auto 2px;max-width:440px;animation:museRise .6s ease .35s both}
+.muse-sword{width:100%;height:auto;display:block}
+.muse-sword-in{animation:museDraw .9s cubic-bezier(.2,.8,.25,1) .35s both;transform-origin:170px 58px}
+@keyframes museDraw{from{transform:translateX(-46px) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.muse-shine-rect{animation:museShine 2.8s ease-in-out 1.4s infinite}
+@keyframes museShine{0%{transform:translateX(0);opacity:0}12%{opacity:1}50%{transform:translateX(430px);opacity:1}62%,100%{transform:translateX(430px);opacity:0}}
+.muse-blade-name{font-size:24px;font-weight:800;letter-spacing:1px;margin-top:6px}
+.muse-blade-sub{color:#cfcfcf;font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.muse-pts{color:#ffd23f;margin-top:10px;font-size:14px}
+.muse-code-input{text-align:center;letter-spacing:2px;text-transform:uppercase;margin:12px 0}
+.muse-close{margin-top:18px}
+.muse-stage .mtitle{justify-content:center}
+
 </style>
 </head>
 <body class="gated">
@@ -614,6 +652,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
 </section>
 <section id="network" class="tabpane">
   <div id="myCardBox"></div>
+  <div id="museCardBox"></div>
   <div id="myPhoneBox"></div>
   <div id="myPointsBox"></div>
   <div id="myStampsBox"></div>
@@ -3322,6 +3361,7 @@ function cardBoxHtml(p, opts){
   var webHref = cardWebsiteHref(p);
   var cEmail = ((p && p.contact_email) || '').trim();
   var cPhone = ((p && p.contact_phone) || '').trim();
+  if (p.id) { (window.MUSE_PROFILES = window.MUSE_PROFILES || {})[p.id] = p; }
   if (p.card_token) {
     DAOS_CARD_PROFILES[p.card_token] = {
       name: p.display_name || 'DAOS member', ig: ig,
@@ -3346,6 +3386,7 @@ function cardBoxHtml(p, opts){
     '<p class="cardcode">' + escapeHtml(code) + '</p>' +
     '<p class="meta">Show this code at the door if the QR will not scan.</p>' +
     (p.card_token ? '<div class="cardactions"><button class="btn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="saveCardContact(\'' + escapeHtml(p.card_token) + '\', this)">&#8681; Save Contact</button></div>' +
+    '<div class="cardactions"><button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="openMuseMoment(\'' + escapeHtml(p.id || '') + '\')">&#9876; Show Muse your card</button></div>' +
     (opts.mine && p.card_token ? '<div class="cardactions"><button class="btn dark" type="button" style="width:100%;padding:13px;font-size:16px" onclick="addToWallet()">Add to Apple Wallet</button><p class="meta" id="walletMsg"></p></div>' : '') +
     '<div class="sharerow">' +
     '<button class="sbtn" type="button" onclick="shareCardLink(\'' + escapeHtml(p.card_token) + '\', this)"><span class="sic red">&#128228;</span>Share</button>' +
@@ -3359,6 +3400,7 @@ function cardBoxHtml(p, opts){
   return html;
 }
 function renderMyCardBox(){
+  renderMuseCardBox();
   renderMyPhoneBox();
   renderMyPointsBox();
   renderMyStampsBox();
@@ -4783,12 +4825,206 @@ function sharePost(slug,btn){
     }else{fallbackCopy(url);done();}
   }catch(e){fallbackCopy(url);done();}
 }
+
+/* ---- Show Muse your card: aura + sword moment (Dec 4, 2026) ----
+   Display-only: blade tier is computed from earned points (own card,
+   readable under RLS) and/or member_title. Persisting the issued
+   blade needs supabase/member-blade.sql (Jake runs it). */
+var MUSE_PROFILES = window.MUSE_PROFILES || (window.MUSE_PROFILES = {});
+var MUSE_BLADE_NAMES = ['Crimson Oath','Night Fang','Harlem Steel','Silent Edge','Red Dragon','Iron Lotus','Shadow Cut','Bloodline','First Strike','Oathkeeper','Storm Fang','Crimson Tide'];
+var MUSE_TIERS = [
+  {blade:'Bokken', sub:'Wooden training blade', aura:'Ember Aura'},
+  {blade:'Steel Blade', sub:'Forged at 100 earned points', aura:'Crimson Aura'},
+  {blade:'Named Blade', sub:'Named at 500 earned points', aura:'Crimson-Gold Aura'},
+  {blade:'Legendary Blade', sub:'Forged at 5,000 earned points', aura:'Legendary Aura'}
+];
+function museTitleTier(t){
+  t = String(t || 'Member');
+  if (t === 'Owner') return 3;
+  if (t === 'Partner' || t === 'DAOS STAFF') return 2;
+  if (t === 'V.I.P' || t === 'Representative First Class' || t === 'Representative') return 1;
+  return 0;
+}
+function musePointsTier(earned){
+  if (earned == null) return null;
+  if (earned >= 5000) return 3;
+  if (earned >= 500) return 2;
+  if (earned >= 100) return 1;
+  return 0;
+}
+function museTierFor(p, earned){
+  var tt = museTitleTier(memberTitleOf(p));
+  var pt = musePointsTier(earned);
+  return pt == null ? tt : Math.max(tt, pt);
+}
+function museBladeName(p, tier){
+  if (tier < 2) return MUSE_TIERS[tier].blade;
+  var s = String((p && p.id) || (p && p.display_name) || 'daos');
+  var h = 0;
+  for (var i = 0; i < s.length; i++) { h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+  return MUSE_BLADE_NAMES[Math.abs(h) % MUSE_BLADE_NAMES.length];
+}
+function museSwordSvg(tier, engraving){
+  var bladeGrad = tier === 0 ? 'url(#museWood)' : (tier === 3 ? 'url(#museLegend)' : 'url(#museSteel)');
+  var guard = tier >= 2 ? '#c9a227' : '#2b2b2b';
+  var guardIn = tier >= 2 ? '#8a6d14' : '#111111';
+  var wrap = tier === 0 ? '#6b4423' : '#141414';
+  var wrapLine = tier === 0 ? '#8a5a2b' : '#3d3d3d';
+  var edge = tier >= 2 ? '<path d="M190 66 C 330 66 480 62 608 58" fill="none" stroke="#c9a227" stroke-width="1.6" opacity="0.85"/>' : '';
+  var eng = (tier >= 2 && engraving) ? '<text x="262" y="62" font-size="10" letter-spacing="3" fill="' + (tier === 3 ? '#ffd23f' : '#7a5c00') + '" font-family="Georgia,serif" font-style="italic">' + escapeHtml(String(engraving).toUpperCase()) + '</text>' : '';
+  var glow = tier === 3 ? ' filter="url(#museGlow)"' : '';
+  return '<svg class="muse-sword" viewBox="0 0 640 120" role="img" aria-label="DAOS blade">' +
+    '<defs>' +
+    '<linearGradient id="museWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c89b62"/><stop offset="0.5" stop-color="#a9743f"/><stop offset="1" stop-color="#7c5227"/></linearGradient>' +
+    '<linearGradient id="museSteel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8fc"/><stop offset="0.45" stop-color="#aebfd2"/><stop offset="0.55" stop-color="#e8f0f8"/><stop offset="1" stop-color="#7e93ab"/></linearGradient>' +
+    '<linearGradient id="museLegend" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f8"/><stop offset="0.45" stop-color="#a9bccd"/><stop offset="0.75" stop-color="#5f7189"/><stop offset="0.92" stop-color="#e10600"/><stop offset="1" stop-color="#7a0300"/></linearGradient>' +
+    '<filter id="museGlow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+    '<linearGradient id="museShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
+    '<clipPath id="museBladeClip"><path d="M182 44 C 340 34 500 36 600 48 C 610 51 618 54 622 57 C 520 66 340 72 182 70 Z"/></clipPath>' +
+    '</defs>' +
+    '<g class="muse-sword-in">' +
+    '<rect x="18" y="50" width="140" height="17" rx="8" fill="' + wrap + '"/>' +
+    '<path d="M30 50 L44 67 M48 50 L62 67 M66 50 L80 67 M84 50 L98 67 M102 50 L116 67 M120 50 L134 67 M138 50 L152 67" stroke="' + wrapLine + '" stroke-width="3"/>' +
+    '<rect x="12" y="48" width="12" height="21" rx="4" fill="' + guard + '"/>' +
+    '<ellipse cx="170" cy="58" rx="9" ry="27" fill="' + guard + '"/>' +
+    '<ellipse cx="170" cy="58" rx="4" ry="18" fill="' + guardIn + '"/>' +
+    '<rect x="174" y="43" width="12" height="28" rx="2" fill="' + guard + '"/>' +
+    '<path d="M182 44 C 340 34 500 36 600 48 C 610 51 618 54 622 57 C 520 66 340 72 182 70 Z" fill="' + bladeGrad + '"' + glow + '/>' +
+    '<path d="M192 50 C 330 42 480 42 598 52" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="1.4"/>' +
+    edge + eng +
+    '<g clip-path="url(#museBladeClip)"><rect class="muse-shine-rect" x="150" y="28" width="90" height="50" fill="url(#museShine)"/></g>' +
+    '</g></svg>';
+}
+function museOverlayEl(){
+  var el = document.getElementById('museOverlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'museOverlay';
+    el.className = 'muse-overlay';
+    el.style.display = 'none';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function closeMuseMoment(){
+  var el = document.getElementById('museOverlay');
+  if (el) { el.style.display = 'none'; el.innerHTML = ''; }
+}
+async function openMuseMoment(profileId){
+  var p = profileId ? (MUSE_PROFILES[profileId] || null) : null;
+  if (!p && myProfile && myProfile.id) p = myProfile;
+  if (!p) { museCodeEntry(); return; }
+  var earned = null;
+  if (currentUser && p.id === currentUser.id) {
+    try { var pts = await fetchMyPoints(); earned = pts.earned; } catch (e) {}
+  }
+  showMuseMoment(p, earned);
+}
+function showMuseMoment(p, earned){
+  var tier = museTierFor(p, earned);
+  var tinfo = MUSE_TIERS[tier];
+  var bname = museBladeName(p, tier);
+  var title = memberTitleOf(p);
+  var nextLine = '';
+  if (earned != null) {
+    if (tier >= 3) nextLine = 'Top blade unlocked — ' + earned + ' earned points.';
+    else {
+      var need = [100, 500, 5000][tier];
+      nextLine = earned + ' earned points — ' + Math.max(0, need - earned) + ' to the next blade.';
+    }
+  }
+  var el = museOverlayEl();
+  el.className = 'muse-overlay muse-t' + tier;
+  el.innerHTML =
+    '<div class="muse-rays"></div>' +
+    '<div class="muse-ring r1"></div><div class="muse-ring r2"></div><div class="muse-ring r3"></div>' +
+    '<div class="muse-stage">' +
+      '<div class="muse-eyebrow">Muse recognizes you</div>' +
+      '<div class="muse-avatar">' + postAvatarHtml(p, 96) + '</div>' +
+      '<h2 class="muse-name">' + escapeHtml(p.display_name || 'DAOS Member') + '</h2>' +
+      memberTitleHtml(p) +
+      (p.bio ? '<p class="muse-bio">' + escapeHtml(p.bio) + '</p>' : '') +
+      '<div class="muse-aura-label">' + escapeHtml(tinfo.aura) + '</div>' +
+      '<div class="muse-blade-wrap">' + museSwordSvg(tier, title) + '</div>' +
+      '<div class="muse-blade-name">' + escapeHtml(bname) + '</div>' +
+      '<div class="muse-blade-sub">' + escapeHtml(tinfo.blade) + ' — ' + escapeHtml(tinfo.sub) + '</div>' +
+      (nextLine ? '<p class="muse-pts">' + escapeHtml(nextLine) + '</p>' : '') +
+      '<button class="btn dark muse-close" type="button" onclick="closeMuseMoment()">Close</button>' +
+    '</div>';
+  el.style.display = 'flex';
+  el.onclick = function(ev){ if (ev.target === el) closeMuseMoment(); };
+}
+function museCodeEntry(){
+  var el = museOverlayEl();
+  el.className = 'muse-overlay muse-t0';
+  el.innerHTML =
+    '<div class="muse-stage">' +
+      '<div class="muse-eyebrow">Show Muse your card</div>' +
+      '<p class="muse-bio">Enter your DAOS Card code — Muse recognizes you from the same member records the door scanner uses.</p>' +
+      '<input id="museCodeInput" class="finput muse-code-input" type="text" placeholder="Card code" autocomplete="off" autocapitalize="characters" maxlength="40">' +
+      '<button class="btn musebtn" type="button" onclick="museLookupCode(this)">Show my card</button>' +
+      '<p id="museCodeMsg" class="meta"></p>' +
+      '<button class="btn dark muse-close" type="button" onclick="closeMuseMoment()">Close</button>' +
+    '</div>';
+  el.style.display = 'flex';
+  el.onclick = function(ev){ if (ev.target === el) closeMuseMoment(); };
+  var inp = document.getElementById('museCodeInput');
+  if (inp) { inp.focus(); inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') museLookupCode(null); }); }
+}
+async function museLookupCode(btn){
+  var inp = document.getElementById('museCodeInput');
+  var msg = document.getElementById('museCodeMsg');
+  var value = inp ? String(inp.value || '').trim() : '';
+  if (!value) { if (msg) msg.textContent = 'Type your card code first.'; return; }
+  if (!supabaseClient) { if (msg) msg.textContent = 'Card lookup is not connected yet.'; return; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Reading your card…'; }
+  if (msg) msg.textContent = '';
+  try {
+    var isToken = value.length > 12 && value.indexOf('-') === -1;
+    var field = isToken ? 'card_token' : 'card_code';
+    var qv = isToken ? value : value.toUpperCase();
+    var res = await supabaseClient.from('profiles').select('id,display_name,bio,avatar_url,card_token,card_code').eq(field, qv).maybeSingle();
+    if (res.error || !res.data) {
+      if (msg) msg.textContent = 'No card found with that code. Check the code on your DAOS Card and try again.';
+    } else {
+      var p = res.data;
+      var t = await fetchMemberTitle(p.id);
+      if (t) p.member_title = t;
+      var earned = null;
+      if (currentUser && p.id === currentUser.id) {
+        try { var pts = await fetchMyPoints(); earned = pts.earned; } catch (e) {}
+      }
+      showMuseMoment(p, earned);
+      return;
+    }
+  } catch (e) {
+    if (msg) msg.textContent = 'Could not read the card just now — check your connection and try again.';
+  }
+  if (btn) { btn.disabled = false; btn.textContent = 'Show my card'; }
+}
+function renderMuseCardBox(){
+  var box = document.getElementById('museCardBox');
+  if (!box) return;
+  if (myProfile && myProfile.card_token) {
+    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show Muse your card</h3>' +
+      '<p class="meta">Muse recognizes you — your aura flares and your blade is issued. Blades grow with earned points: 100 steel, 500 named, 5,000 legendary.</p>' +
+      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="openMuseMoment(\'' + escapeHtml(myProfile.id) + '\')">&#9876; Show Muse your card</button></div>';
+  } else if (currentUser) {
+    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show Muse your card</h3>' +
+      '<p class="meta">Create your profile below and your DAOS Card is issued automatically — then show it to Muse.</p></div>';
+  } else {
+    box.innerHTML = '<div class="card" style="text-align:center"><h3>Show Muse your card</h3>' +
+      '<p class="meta">Have a DAOS Card? Show it to Muse and be recognized — aura, blade and all.</p>' +
+      '<button class="btn musebtn" type="button" style="width:100%;padding:14px;font-size:17px" onclick="museCodeEntry()">&#9876; Show Muse your card</button></div>';
+  }
+}
 function openDeepLink(){
   var h=window.location.hash||'';
   var blogBtn=document.querySelectorAll('#tabs button')[6];
   if(h==='#blog'){showTab('blog',blogBtn);return;}
   if(h==='#fighters'){showTab('fighters',document.querySelectorAll('#tabs button')[8]);loadFighters();return;}
   if(h==='#network'){showTab('network',document.querySelectorAll('#tabs button')[9]);return;}
+  if(h==='#muse'){showTab('network',document.querySelectorAll('#tabs button')[9]);setTimeout(function(){var el=document.getElementById('museCardBox');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}
   if(h==='#rankings'){showTab('rankings',document.querySelectorAll('#tabs button')[10]);loadRankings();return;}
   var rk=h.match(/^#\/rankings\/([a-z]+)$/);
   if(rk){
