@@ -118,6 +118,34 @@ p{line-height:1.55;color:var(--muted);margin:0 0 10px}
 .meta{color:var(--muted2);font-size:13px}
 ul{line-height:1.6;color:var(--muted)}
 section.tabpane{display:none}section.tabpane.active{display:block}
+/* Book a Call form (same design as the deadlyartofsurvival.com page) */
+.daos-call-page{color:#111;line-height:1.6;max-width:720px;margin:0 auto;padding:0 4px 60px}
+.daos-hero{background:#0a0a0a;color:#fff;text-align:center;padding:56px 24px;margin:0 0 32px;border-radius:12px}
+.daos-hero h1{font-size:clamp(2.8rem,12vw,4.5rem);font-weight:900;letter-spacing:1px;margin:0 0 12px;text-transform:uppercase;color:#fff !important}
+.daos-hero h1 span{color:#d92323}
+.daos-hero p{font-size:1.2rem;color:#ccc;margin:0 auto;max-width:520px}
+.daos-steps{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 32px}
+@media (min-width:600px){.daos-steps{grid-template-columns:1fr 1fr 1fr}}
+.daos-step{background:#f4f4f4;border-radius:12px;padding:18px;text-align:center}
+.daos-step .num{display:inline-block;background:#d92323;color:#fff;font-weight:800;width:32px;height:32px;line-height:32px;border-radius:50%;margin-bottom:8px}
+.daos-step strong{display:block;margin-bottom:4px;color:#111}
+.daos-step p{font-size:.9rem;color:#555;margin:0}
+.daos-form{background:#fff;border:1px solid #e5e5e5;border-radius:16px;padding:24px 20px;box-shadow:0 4px 24px rgba(0,0,0,.06);text-align:left}
+.daos-form h2{margin-top:0;font-size:1.4rem;text-transform:uppercase;letter-spacing:.5px;color:#111}
+.daos-field{margin-bottom:16px}
+.daos-field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px;color:#111}
+.daos-field input[type="text"],.daos-field input[type="email"],.daos-field input[type="tel"],.daos-field textarea,.daos-field select{width:100%;padding:14px;font-size:1rem;border:2px solid #ddd;border-radius:10px;box-sizing:border-box;-webkit-appearance:none;appearance:none;background:#fff;color:#111}
+.daos-field input:focus,.daos-field textarea:focus,.daos-field select:focus{border-color:#d92323;outline:none}
+.daos-chips{display:flex;flex-wrap:wrap;gap:10px}
+.daos-chip{position:relative}
+.daos-chip input{position:absolute;opacity:0;pointer-events:none}
+.daos-chip span{display:inline-block;padding:12px 18px;border:2px solid #ddd;border-radius:999px;font-size:.95rem;font-weight:600;cursor:pointer;min-height:44px;box-sizing:border-box;color:#111}
+.daos-chip input:checked+span{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.daos-submit{display:block;width:100%;background:#d92323;color:#fff;font-size:1.1rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:18px;border:none;border-radius:12px;cursor:pointer;min-height:56px}
+.daos-submit:active{background:#a81b1b}
+.daos-note{font-size:.85rem;color:#777;text-align:center;margin-top:16px}
+.daos-topics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:480px){.daos-topics{grid-template-columns:1fr}}
 .profilecover{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;margin-bottom:12px}
 .profilecover img{height:90px;width:auto}
 .profilecover img.script{height:70px}
@@ -778,6 +806,89 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
   <div class="card"><h3>DAOS Shop</h3><p>Buy DAOS Points here — spend them on songs in the app. Tickets, magazine editions, and merch live in the DAOS store.</p><button class="btn dark" type="button" onclick="openExternal('https://deadlyartofsurvival.com')">Visit the DAOS store</button></div>
   <div id="shopPointsBox"></div>
 </section>
+<section id="bookacall" class="tabpane">
+<div class="daos-call-page">
+  <div class="daos-hero">
+    <h1>Book a <span>Call</span></h1>
+    <p>Request a call and we&rsquo;ll review it &mdash; if approved, you&rsquo;ll get a booking link to pick your time.</p>
+  </div>
+  <div class="daos-steps">
+    <div class="daos-step"><div class="num">1</div><strong>Pick your topic</strong><p>Tell us what the call is about.</p></div>
+    <div class="daos-step"><div class="num">2</div><strong>Request a time</strong><p>Choose the days and windows that work.</p></div>
+    <div class="daos-step"><div class="num">3</div><strong>Get approved &amp; book</strong><p>If approved, you&rsquo;ll get a booking link to lock in your time.</p></div>
+  </div>
+  <form class="daos-form" id="daosCallForm">
+    <h2>Request your call</h2>
+    <div class="daos-field">
+      <label for="fName">Name *</label>
+      <input type="text" id="fName" name="name" required autocomplete="name" placeholder="Your full name">
+    </div>
+    <div class="daos-field">
+      <label for="fEmail">Email *</label>
+      <input type="email" id="fEmail" name="email" required autocomplete="email" placeholder="you@company.com">
+    </div>
+    <div class="daos-field">
+      <label for="fPhone">Phone *</label>
+      <input type="tel" id="fPhone" name="phone" required autocomplete="tel" placeholder="(555) 123-4567">
+    </div>
+    <div class="daos-field">
+      <label>What&rsquo;s the call about? *</label>
+      <div class="daos-chips daos-topics">
+        <label class="daos-chip"><input type="radio" name="topic" value="Sponsorships &amp; Advertising" required><span>Sponsorships &amp; Ads</span></label>
+        <label class="daos-chip"><input type="radio" name="topic" value="Magazine Feature"><span>Magazine Feature</span></label>
+        <label class="daos-chip"><input type="radio" name="topic" value="Wholesale"><span>Wholesale</span></label>
+        <label class="daos-chip"><input type="radio" name="topic" value="DAOS Party"><span>DAOS Party</span></label>
+        <label class="daos-chip"><input type="radio" name="topic" value="Music"><span>Music</span></label>
+      </div>
+    </div>
+    <div class="daos-field">
+      <label>Preferred days</label>
+      <div class="daos-chips">
+        <label class="daos-chip"><input type="checkbox" name="days" value="Monday"><span>Mon</span></label>
+        <label class="daos-chip"><input type="checkbox" name="days" value="Tuesday"><span>Tue</span></label>
+        <label class="daos-chip"><input type="checkbox" name="days" value="Wednesday"><span>Wed</span></label>
+        <label class="daos-chip"><input type="checkbox" name="days" value="Thursday"><span>Thu</span></label>
+        <label class="daos-chip"><input type="checkbox" name="days" value="Friday"><span>Fri</span></label>
+      </div>
+    </div>
+    <div class="daos-field">
+      <label>Preferred times (ET)</label>
+      <div class="daos-chips">
+        <label class="daos-chip"><input type="checkbox" name="times" value="Morning"><span>Morning</span></label>
+        <label class="daos-chip"><input type="checkbox" name="times" value="Afternoon"><span>Afternoon</span></label>
+        <label class="daos-chip"><input type="checkbox" name="times" value="Evening"><span>Evening</span></label>
+      </div>
+    </div>
+    <div class="daos-field">
+      <label for="fNotes">Anything we should know? (optional)</label>
+      <textarea id="fNotes" name="notes" rows="3" placeholder="Brand, goals, questions..."></textarea>
+    </div>
+    <button type="submit" class="daos-submit">Request My Call</button>
+    <p class="daos-note">Calls run 30 minutes by phone. We review every request and reply within 1 business day &mdash; approved requests get a booking link to pick a time.</p>
+  </form>
+</div>
+<script>
+document.getElementById('daosCallForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var f = e.target;
+  var name = f.name.value.trim();
+  var email = f.email.value.trim();
+  var phone = f.phone.value.trim();
+  var topic = (f.querySelector('input[name="topic"]:checked') || {}).value || 'Not specified';
+  var days = Array.from(f.querySelectorAll('input[name="days"]:checked')).map(function(c){return c.value;}).join(', ') || 'Flexible';
+  var times = Array.from(f.querySelectorAll('input[name="times"]:checked')).map(function(c){return c.value;}).join(', ') || 'Flexible';
+  var notes = f.notes.value.trim();
+  var subject = encodeURIComponent('Call Request: ' + topic + ' \u2014 ' + name);
+  var body = encodeURIComponent(
+    'New call request from the DAOS booking page\n\n' +
+    'Name: ' + name + '\nEmail: ' + email + '\nPhone: ' + (phone || '\u2014') + '\n' +
+    'Topic: ' + topic + '\nPreferred days: ' + days + '\nPreferred time (ET): ' + times + '\n' +
+    'Notes: ' + (notes || '\u2014')
+  );
+  window.location.href = 'mailto:daos@deadlyartofsurvival.com?subject=' + subject + '&body=' + body;
+});
+</script>
+</section>
 <section id="cardview" class="tabpane">
   <div id="cardDetail"><div class="card"><p class="meta">Loading card…</p></div></div>
 </section>
@@ -818,6 +929,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
     <button class="drawer-row" onclick="goTab('profile',7)"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg></span>Profile</button>
     <a class="drawer-row" href="https://deadlyartofsurvival.com/products/daos-party"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.3a2.7 2.7 0 0 0 0 5.4V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.3a2.7 2.7 0 0 0 0-5.4V8z"/><path d="M13.5 7v2"/><path d="M13.5 11v2"/><path d="M13.5 15v2"/></svg></span>DAOS Party &mdash; Dec 5</a>
     <button class="drawer-row" onclick="goTab('events',1)"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></span>DAOS CON</button>
+    <button class="drawer-row" onclick="goTab('bookacall',13)"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Book a Call</button>
   </div>
   <button class="seemore" id="seeMoreBtn" onclick="toggleSeeMore()">See more</button>
   <div class="drawer-group">
