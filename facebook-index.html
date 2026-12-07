@@ -4828,6 +4828,14 @@ document.addEventListener('deviceready', function(){ try { initAdIAP(); } catch 
 function showTab(id,btn){
   document.querySelectorAll('.tabpane').forEach(function(s){s.classList.toggle('active',s.id===id)});
   document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('active',b===btn)});
+  /* Shareable section links (Dec 7, 2026): keep the URL on the current
+     section so it can be copied/shared. replaceState does not fire
+     hashchange, so the tab is not double-handled. Deep-link hashes stay
+     intact while their detail view is open. */
+  var _h={feed:'#feed',events:'#events',tournaments:'#tournaments',magazine:'#magazine',photos:'#photos',blog:'#blog',music:'#music',profile:'#profile',fighters:'#fighters',network:'#network',rankings:'#rankings',videos:'#videos',shop:'#shop',bookacall:'#bookacall',advertise:'#advertise',search:'#search',scan:'#/scan'}[id];
+  if(_h&&window.location.hash!==_h&&!(id==='blog'&&/^#blog\//.test(window.location.hash||''))&&!(id==='rankings'&&/^#\/rankings\//.test(window.location.hash||''))&&!(id==='fighters'&&/^#\/fighter\//.test(window.location.hash||''))&&!(id==='network'&&/^#\/member\//.test(window.location.hash||''))){
+    try{history.replaceState(null,'',_h);}catch(e){}
+  }
   if (id === 'scan' && typeof renderScanPage === 'function') renderScanPage();
   if (id === 'videos' && typeof loadVideosTab === 'function') loadVideosTab();
   if (id === 'photos' && typeof loadVault === 'function') loadVault();
@@ -5137,6 +5145,19 @@ function openDeepLink(){
   if(h==='#network'){showTab('network',document.querySelectorAll('#tabs button')[9]);return;}
   if(h==='#muse'){showTab('network',document.querySelectorAll('#tabs button')[9]);setTimeout(function(){var el=document.getElementById('museCardBox');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});},80);return;}
   if(h==='#rankings'){showTab('rankings',document.querySelectorAll('#tabs button')[10]);loadRankings();return;}
+  if(h==='#feed'){showTab('feed',document.querySelectorAll('#tabs button')[0]);return;}
+  if(h==='#events'){showTab('events',document.querySelectorAll('#tabs button')[1]);return;}
+  if(h==='#tournaments'){showTab('tournaments',document.querySelectorAll('#tabs button')[2]);return;}
+  if(h==='#magazine'){showTab('magazine',document.querySelectorAll('#tabs button')[3]);return;}
+  if(h==='#photos'){showTab('photos',document.querySelectorAll('#tabs button')[4]);return;}
+  if(h==='#music'){showTab('music',document.querySelectorAll('#tabs button')[6]);return;}
+  if(h==='#profile'){showTab('profile',document.querySelectorAll('#tabs button')[7]);return;}
+  if(h==='#videos'){showTab('videos',document.querySelectorAll('#tabs button')[11]);return;}
+  if(h==='#shop'){showTab('shop',document.querySelectorAll('#tabs button')[12]);return;}
+  if(h==='#bookacall'){showTab('bookacall',null);return;}
+  if(h==='#advertise'){showTab('advertise',null);return;}
+  if(h==='#search'){showTab('search',null);return;}
+  if(h==='#martial-artists'){showTab('fighters',document.querySelectorAll('#tabs button')[8]);loadFighters();return;}
   var rk=h.match(/^#\/rankings\/([a-z]+)$/);
   if(rk){
     showTab('rankings',document.querySelectorAll('#tabs button')[10]);

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAOS</title>
+<script>
+/* GitHub Pages serves this file for any unknown path. Redirect clean
+   section links (e.g. daosmedia.com/bookacall) to the matching in-app
+   hash route (daosmedia.com/#bookacall), which the app opens directly. */
+(function () {
+  var parts = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/');
+  var seg = (parts[0] || '').toLowerCase();
+  var map = {
+    feed: '#feed', events: '#events', tournaments: '#tournaments',
+    magazine: '#magazine', photos: '#photos', blog: '#blog',
+    music: '#music', profile: '#profile', fighters: '#fighters',
+    'martial-artists': '#fighters', network: '#network',
+    rankings: '#rankings', videos: '#videos', shop: '#shop',
+    bookacall: '#bookacall', 'book-a-call': '#bookacall',
+    advertise: '#advertise', search: '#search', scan: '#/scan',
+    muse: '#muse', checkin: '#/check-in'
+  };
+  var hash = map[seg] || '';
+  if (seg === 'blog' && parts[1]) hash = '#blog/' + parts[1];
+  if (seg === 'artist' && parts[1]) hash = '#/artist/' + parts[1];
+  if (seg === 'fighter' && parts[1]) hash = '#/fighter/' + parts[1];
+  if (seg === 'member' && parts[1]) hash = '#/member/' + parts[1];
+  if (seg === 'card' && parts[1]) hash = '#/card/' + parts[1];
+  if (seg === 'rankings' && parts[1]) hash = '#/rankings/' + parts[1];
+  if (seg === 'post' && parts[1]) hash = '#post/' + parts[1];
+  window.location.replace('/' + hash + window.location.search);
+})();
+</script>
+</head>
+<body>
+<p>Opening DAOS&hellip; <a href="/">Go to daosmedia.com</a></p>
+</body>
+</html>
