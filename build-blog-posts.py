@@ -127,6 +127,16 @@ def drop_dup_headline(body, title):
     return body
 
 
+# Local image overrides: daosmedia.com uses a different cover than the
+# Shopify article image. Keyed by article handle. Bizzy Bee (Dec 11, 2026):
+# reel-frame cover built from the Instagram reel
+# https://www.instagram.com/reel/Dg0UzJDoJ0L/ — the Shopify post itself
+# keeps its AI cover unless Jake says to match them.
+IMAGE_OVERRIDES = {
+    "bizzy-bee-went-off-at-the-daos-party-watch-the-full-performance":
+        "https://cdn.shopify.com/s/files/1/0596/1901/6866/files/bizzy-bee-daos-party-reel-2026-12-11-1080x1350.webp?v=1797016191",
+}
+
 PARTY_POST = {
     "slug": "the-daos-party",
     "title": "The DAOS Party — Saturday, December 5 in Harlem",
@@ -235,7 +245,7 @@ def main():
             "title": n.get("title") or "",
             "date": fmt_date(n.get("publishedAt") or ""),
             "excerpt": excerpt_for(n),
-            "image": (n.get("image") or {}).get("url") or "",
+            "image": IMAGE_OVERRIDES.get(n["handle"]) or (n.get("image") or {}).get("url") or "",
             "featured": i == 0,
             "body": body,
         })
