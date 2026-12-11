@@ -134,7 +134,7 @@ def drop_dup_headline(body, title):
 # keeps its AI cover unless Jake says to match them.
 IMAGE_OVERRIDES = {
     "bizzy-bee-went-off-at-the-daos-party-watch-the-full-performance":
-        "https://cdn.shopify.com/s/files/1/0596/1901/6866/files/bizzy-bee-daos-party-reel-2026-12-11-1080x1350.webp?v=1797016191",
+        "https://cdn.shopify.com/s/files/1/0596/1901/6866/files/bizzy-bee-daos-party-reel-2026-12-11-1080x1350_82c8dfa3-7bae-43f5-988c-582fb6debf30.webp?v=1797016597",
 }
 
 PARTY_POST = {
