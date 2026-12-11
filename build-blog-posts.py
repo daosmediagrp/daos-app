@@ -127,6 +127,16 @@ def drop_dup_headline(body, title):
     return body
 
 
+# Local text fixes applied to pulled Shopify articles (daosmedia.com only —
+# the Shopify post itself is unchanged). Bizzy Bee is he/him (Dec 11, 2026).
+TEXT_FIXES = {
+    "bizzy-bee-went-off-at-the-daos-party-watch-the-full-performance": [
+        ("she took the floor", "he took the floor"),
+        ("her set was", "his set was"),
+        ("Her Top Artists page", "His Top Artists page"),
+    ],
+}
+
 # Local image overrides: daosmedia.com uses a different cover than the
 # Shopify article image. Keyed by article handle. Bizzy Bee (Dec 11, 2026):
 # reel-frame cover built from the Instagram reel
@@ -240,11 +250,15 @@ def main():
     posts = []
     for i, n in enumerate(nodes):
         body = drop_dup_headline(sanitize(n.get("body") or ""), n.get("title") or "")
+        excerpt = excerpt_for(n)
+        for old, new in TEXT_FIXES.get(n["handle"], []):
+            body = body.replace(old, new)
+            excerpt = excerpt.replace(old, new)
         posts.append({
             "slug": n["handle"],
             "title": n.get("title") or "",
             "date": fmt_date(n.get("publishedAt") or ""),
-            "excerpt": excerpt_for(n),
+            "excerpt": excerpt,
             "image": IMAGE_OVERRIDES.get(n["handle"]) or (n.get("image") or {}).get("url") or "",
             "featured": i == 0,
             "body": body,
