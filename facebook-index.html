@@ -2201,6 +2201,12 @@ function artistSlug(name){
   return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'artist';
 }
 function artistUrl(slug){ return 'https://daosmedia.com/#/artist/' + slug; }
+/* Display rename (Jake, Dec 11, 2026): the placeholder song title stored in
+   Supabase as 'DAOS Party — Dec 5' shows as 'DAOS Party Performance - Dec 5th'.
+   Real song titles are untouched; no Supabase rows are rewritten here. */
+function displaySongTitle(t){
+  return String(t || '') === 'DAOS Party — Dec 5' ? 'DAOS Party Performance - Dec 5th' : t;
+}
 function findRankedArtist(slug){
   for (var i = 0; i < allRankedArtists.length; i++) { if (allRankedArtists[i].slug === slug) return allRankedArtists[i]; }
   return null;
@@ -2233,7 +2239,7 @@ async function openArtist(slug){
   if (!a) { box.innerHTML = '<div class="card"><p>This artist is not ranked yet.</p><button class="btn dark" type="button" onclick="closeArtist()">Back to the leaderboard</button></div>'; return; }
   var d = document.createElement('div'); d.className = 'card';
   var songList = a.songs.map(function(s){
-    return '<p>' + escapeHtml(s.song_title) + (s.stream_url ? ' &mdash; <a href="' + escapeHtml(s.stream_url) + '" target="_blank" rel="noopener">Listen</a>' : '') + '</p>';
+    return '<p>' + escapeHtml(displaySongTitle(s.song_title)) + (s.stream_url ? ' &mdash; <a href="' + escapeHtml(s.stream_url) + '" target="_blank" rel="noopener">Listen</a>' : '') + '</p>';
   }).join('');
   d.innerHTML = fighterPhotoHtml({display_name: a.name}, true) +
     '<h2>' + escapeHtml(a.name) + '</h2>' +
@@ -4736,7 +4742,7 @@ async function loadSelectedSongs(){
   if (res.error || !res.data) { box.innerHTML = '<p class="meta">No songs picked yet. Submit yours &mdash; $5, clean versions only. The best songs may get placed on DAOS Radio WPAT 930 AM.</p><button class="btn" type="button" onclick="openSongForm()">Add your song &mdash; $5</button>'; return; }
   var songs = res.data || [];
   box.innerHTML = songs.length ? songs.map(function(s){
-    return '<div style="padding:10px 0;border-top:1px solid var(--border)"><strong>' + escapeHtml(s.song_title) + '</strong> &mdash; ' + escapeHtml(s.artist_name) + '<br><a class="btn" href="' + escapeHtml(s.stream_url) + '" target="_blank" rel="noopener">Listen</a></div>';
+    return '<div style="padding:10px 0;border-top:1px solid var(--border)"><strong>' + escapeHtml(displaySongTitle(s.song_title)) + '</strong> &mdash; ' + escapeHtml(s.artist_name) + '<br><a class="btn" href="' + escapeHtml(s.stream_url) + '" target="_blank" rel="noopener">Listen</a></div>';
   }).join('') : '<p class="meta">No songs picked yet — submit yours.</p><button class="btn" type="button" onclick="openSongForm()">Add your song &mdash; $5</button>';
 }
 
