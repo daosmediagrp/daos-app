@@ -134,6 +134,7 @@ TEXT_FIXES = {
         ("she took the floor", "he took the floor"),
         ("her set was", "his set was"),
         ("Her Top Artists page", "His Top Artists page"),
+        ("DAOS CON is the main event, March 7, 2027", "DAOS CON is the main event, April 4, 2027"),
     ],
 }
 
