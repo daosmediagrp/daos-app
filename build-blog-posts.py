@@ -235,7 +235,8 @@ def pull_articles():
         raise SystemExit(f"shopify pull failed: {proc.stderr[:400]}")
     env = json.loads(proc.stdout)
     blob = None
-    for c in env.get("result", {}).get("content", []):
+    contents = env.get("content") or env.get("result", {}).get("content", [])
+    for c in contents:
         t = c.get("text", "")
         if '"articles"' in t:
             blob = t[t.find("{"):]
