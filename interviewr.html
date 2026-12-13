@@ -5,6 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
+    <script>
+      /* Guest mode: the daosmedia.com website version (or any link with
+         ?guest) is the simple version sent to individuals. Owner-only
+         sections — the oral-history archive and the creation record —
+         and producer-only prep tools never show there. Jake's own
+         version keeps everything. Set before first paint so guests
+         never see a flash of the owner sections. */
+      (function () {
+        try {
+          var h = (location.hostname || "").toLowerCase();
+          var q = new URLSearchParams(location.search);
+          var guest = h === "daosmedia.com" || h.slice(-14) === ".daosmedia.com" ||
+            q.has("guest") || q.get("mode") === "guest" || q.get("view") === "guest";
+          if (guest) document.documentElement.setAttribute("data-guest", "1");
+        } catch (e) {}
+      })();
+    </script>
     <title>Interviewr</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -182,6 +199,15 @@
       }
       .live-tag.on { display: inline-block; }
       audio { width: 100%; margin: 4px 0 14px; }
+      /* Live mic level — proof the guest's voice is registering, and how
+         loud it will be in the recording after the boost chain. */
+      .mic-meter { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+      .mic-meter .mm-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); flex: none; }
+      .mic-meter .mm-track { flex: 1; height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+      .mic-meter .mm-fill { display: block; height: 100%; width: 0%; background: #2fbf71; transition: width .09s linear; }
+      .mic-meter .mm-fill.hot { background: var(--accent-bright); }
+      .mic-meter .mm-state { font-size: 13px; color: var(--ink-2); flex: none; min-width: 118px; }
+      @media (max-width: 560px) { .mic-meter .mm-state { min-width: 0; } }
       .qlist { list-style: none; margin: 0; padding: 0; }
       .qlist li {
         display: flex; gap: 10px; padding: 10px 10px; border-radius: 9px; cursor: pointer;
@@ -399,6 +425,167 @@
       .voice-hint strong { color: var(--ink); }
       .hidden { display: none !important; }
 
+      /* ---------- Producer / intelligence / archive / rights / content ---------- */
+      input[type="date"] {
+        width: 100%; border: 1px solid var(--line); border-radius: 12px;
+        background: var(--surface-2); color: var(--ink); font: inherit; padding: 10px 12px;
+      }
+      input[type="date"]:focus { outline: 2px solid var(--accent-bright); outline-offset: 1px; border-color: transparent; }
+      .producer {
+        border: 1px solid var(--accent); background: var(--accent-soft);
+        border-radius: 14px; padding: 16px; margin: 0 0 18px;
+      }
+      .producer h3 {
+        font-family: "Barlow Condensed", sans-serif; font-size: 19px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .05em; margin: 0 0 2px;
+      }
+      .producer .p-sub { color: var(--ink-2); font-size: 14px; margin: 0 0 12px; }
+      .sugg { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; margin-bottom: 10px; }
+      .sugg:last-child { margin-bottom: 0; }
+      .sugg .s-q { font-weight: 600; font-size: 16px; line-height: 1.4; margin: 0 0 4px; }
+      .sugg .s-why { color: var(--ink-2); font-size: 13.5px; line-height: 1.45; margin: 0 0 10px; }
+      .sugg .s-why em { color: var(--ink); }
+      .tag {
+        display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+        border-radius: 99px; padding: 2px 9px; margin-right: 6px; vertical-align: 1px;
+        background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line);
+      }
+      .tag.red { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .tag.ok { background: #123d1e; color: #8fe3a8; border-color: #1f6b35; }
+      .tag.warn { background: #3d2c07; color: #ffd479; border-color: #7a5a12; }
+      .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 99px; padding: 6px 13px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      }
+      .chip:hover { border-color: var(--accent); }
+      .chip small { color: var(--ink-3); font-weight: 500; }
+      .mini-list { list-style: none; margin: 0; padding: 0; }
+      .mini-list li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+      .mini-list li:last-child { border-bottom: none; padding-bottom: 2px; }
+      .mini-list .m-main { font-weight: 600; line-height: 1.4; }
+      .mini-list .m-sub { color: var(--ink-2); font-size: 13.5px; line-height: 1.5; margin-top: 2px; }
+      .mini-list a { color: var(--accent-bright); word-break: break-all; }
+      .claim-row { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+      .claim-row .c-txt { flex: 1; min-width: 180px; }
+      .claim-row select { width: auto; flex: none; }
+      .readiness { border-radius: 12px; padding: 13px 15px; font-size: 15px; line-height: 1.5; margin-bottom: 14px; border: 1px solid var(--line); background: var(--surface-2); }
+      .readiness.ready { border-color: #1f6b35; background: #0c2413; }
+      .readiness.hold { border-color: var(--accent); background: var(--accent-soft); }
+      .readiness strong { display: block; font-size: 16px; }
+      .uses-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+      @media (max-width: 620px) { .uses-grid { grid-template-columns: 1fr; } }
+      .hl-time { font-weight: 700; color: var(--accent-bright); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .search-hit { cursor: pointer; }
+      .search-hit:hover { background: var(--surface-2); }
+      mark { background: var(--accent); color: #fff; border-radius: 3px; padding: 0 2px; }
+      .archive-group { margin-bottom: 14px; }
+      .archive-group h3 {
+        font-family: "Barlow Condensed", sans-serif; font-size: 16px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px; color: var(--ink-2);
+      }
+
+      /* ---------- Guest mode + simpler setup flow ---------- */
+      html[data-guest="1"] .owner-only,
+      html[data-guest="1"] .producer-only { display: none !important; }
+      /* Setup reads top-to-bottom in the order a first-timer needs it:
+         name, category, audio/video + sound check, big Start. Saved
+         interviews and the producer/owner tools sit below the Start. */
+      #view-setup { display: flex; flex-direction: column; gap: 18px; }
+      #view-setup .card { margin-top: 0; }
+      #setupIntro { order: 1; }
+      #guestCard { order: 2; }
+      #questionsCard { order: 3; }
+      #voiceCard { order: 4; }
+      #startBar { order: 5; }
+      #savedCard { order: 6; }
+      #intelCard { order: 7; }
+      #rightsCard { order: 8; }
+      #archiveCard { order: 9; }
+      #creationCard { order: 10; }
+      .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 4px; }
+      .how-step {
+        display: flex; gap: 10px; align-items: flex-start;
+        border: 1px solid var(--line); border-radius: 14px;
+        background: var(--surface); padding: 13px 14px;
+      }
+      .how-step .n {
+        flex: none; width: 26px; height: 26px; border-radius: 50%;
+        display: grid; place-items: center;
+        background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+      }
+      .how-step strong { display: block; font-size: 15px; line-height: 1.25; }
+      .how-step small { display: block; color: var(--ink-2); font-size: 13px; line-height: 1.4; margin-top: 2px; }
+      @media (max-width: 640px) {
+        .how { grid-template-columns: 1fr; }
+        .how-step { padding: 11px 13px; }
+      }
+      /* Tucked-away advanced / producer options */
+      details.advanced > summary, details.advanced-inner > summary {
+        cursor: pointer; list-style: none;
+        display: flex; align-items: center; gap: 12px;
+      }
+      details.advanced > summary::-webkit-details-marker,
+      details.advanced-inner > summary::-webkit-details-marker { display: none; }
+      details.advanced > summary .sum-txt, details.advanced-inner > summary .sum-txt { flex: 1; min-width: 0; }
+      details.advanced > summary strong, details.advanced-inner > summary strong {
+        display: block; font-family: "Barlow Condensed", sans-serif; font-size: 20px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .05em; line-height: 1.15;
+      }
+      details.advanced-inner > summary strong { font-size: 17px; }
+      details.advanced > summary small, details.advanced-inner > summary small {
+        display: block; color: var(--ink-2); font-size: 14px; line-height: 1.45; margin-top: 2px;
+      }
+      details.advanced > summary .chev, details.advanced-inner > summary .chev {
+        flex: none; width: 34px; height: 34px; border-radius: 50%;
+        display: grid; place-items: center; border: 1px solid var(--line);
+        background: var(--surface-2); color: var(--ink-2); font-size: 18px; line-height: 1;
+        transition: transform .2s;
+      }
+      details.advanced[open] > summary .chev,
+      details.advanced-inner[open] > summary .chev { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) {
+        details.advanced > summary .chev, details.advanced-inner > summary .chev { transition: none; }
+      }
+      .details-body { margin-top: 16px; }
+      details.advanced-inner {
+        border: 1px solid var(--line); border-radius: 14px;
+        background: var(--surface-2); padding: 14px 16px; margin-top: 14px;
+      }
+      details.producer > summary {
+        cursor: pointer; list-style: none;
+        display: flex; align-items: center; gap: 12px;
+      }
+      details.producer > summary::-webkit-details-marker { display: none; }
+      details.producer > summary .sum-txt { flex: 1; min-width: 0; }
+      details.producer > summary strong {
+        display: block; font-family: "Barlow Condensed", sans-serif; font-size: 19px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .05em; line-height: 1.15;
+      }
+      details.producer > summary small { display: block; color: var(--ink-2); font-size: 13.5px; line-height: 1.4; margin-top: 2px; }
+      details.producer > summary .chev {
+        flex: none; width: 34px; height: 34px; border-radius: 50%;
+        display: grid; place-items: center; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink-2); font-size: 18px; line-height: 1;
+        transition: transform .2s;
+      }
+      details.producer[open] > summary .chev { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { details.producer > summary .chev { transition: none; } }
+      /* Big, obvious Start — in the flow, never covering a field */
+      html { scroll-padding-bottom: 150px; }
+      .start-bar {
+        z-index: 20;
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        background: var(--surface); border: 1px solid var(--accent);
+        border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow);
+      }
+      .start-bar .start-hint { flex: 1; min-width: 150px; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
+      .start-bar .btn.primary { flex: 1; min-width: 220px; min-height: 58px; font-size: 18px; border-radius: 14px; }
+      @media (max-width: 560px) {
+        .start-bar .start-hint { flex-basis: 100%; }
+        .start-bar .btn.primary { min-width: 0; width: 100%; }
+      }
+
       @media print {
         body { background: #fff; }
         .steps, .no-print { display: none !important; }
@@ -422,36 +609,36 @@
 
       <!-- ============ VIEW: SETUP ============ -->
       <section id="view-setup">
-        <h1 class="page-title">Inter<em>viewr</em></h1>
-        <p class="lede">Run a guided interview for DAOS Magazine — audio or video, your choice. The AI voice asks each question out loud, the full interview is recorded as one file, and every answer is transcribed as you go. Every interview is saved automatically, then Interviewr builds the finished article, ready to drop into the magazine.</p>
-
-        <div class="card" id="savedCard">
-          <h2>Saved interviews</h2>
-          <p class="sub">Every interview you start is saved here automatically — in progress and finished — so you can reopen it, download its full package, or delete it. Saved interviews stay here while Interviewr is open; download the package to keep an interview for good. Interviewr warns you before you close or reload with an interview whose package hasn't been downloaded yet.</p>
-          <ul class="saved-list" id="savedList"></ul>
-          <p class="voice-hint" id="savedHint">No saved interviews yet — start one below and it will appear here.</p>
+        <div id="setupIntro">
+          <h1 class="page-title">Inter<em>viewr</em></h1>
+          <p class="lede" id="setupLede">Your DAOS Magazine interview, guided by an AI voice. Answer out loud, one question at a time — Interviewr records the whole thing, writes it up as an article, and gives you one file to download at the end.</p>
+          <div class="how" aria-label="How it works">
+            <div class="how-step"><span class="n">1</span><span><strong>Your name</strong><small>And pick your category below.</small></span></div>
+            <div class="how-step"><span class="n">2</span><span><strong>Audio or video</strong><small>Pick one, then check the sound.</small></span></div>
+            <div class="how-step"><span class="n">3</span><span><strong>Answer &amp; download</strong><small>The AI asks — you just talk.</small></span></div>
+          </div>
         </div>
 
-        <div class="card">
-          <h2>The guest</h2>
-          <p class="sub">Who is being interviewed? This becomes the headline and byline of the article.</p>
+        <div class="card" id="guestCard">
+          <h2 id="guestCardTitle">Step 1 — Who's being interviewed?</h2>
+          <p class="sub" id="guestCardSub">This name becomes the headline of the article.</p>
           <div class="grid2">
             <div class="field">
-              <label class="f" for="guestName">Full name *</label>
+              <label class="f" for="guestName" id="guestNameLabel">Full name *</label>
               <input type="text" id="guestName" placeholder="e.g. Elena Vasquez" autocomplete="off" />
             </div>
             <div class="field">
-              <label class="f" for="guestOrg">Company / organization</label>
+              <label class="f" for="guestOrg" id="guestOrgLabel">Company / organization <small>(optional)</small></label>
               <input type="text" id="guestOrg" placeholder="e.g. Vasquez Studios, Brooklyn" autocomplete="off" />
             </div>
           </div>
         </div>
 
-        <div class="card">
-          <h2>The questions</h2>
-          <p class="sub">Pick who you're interviewing and the questions load for them — then edit, delete, or add your own. The guest hears them one at a time.</p>
+        <div class="card" id="questionsCard">
+          <h2 id="questionsTitle">Pick a category</h2>
+          <p class="sub" id="questionsSub">The questions load automatically for the category you pick. You'll hear them one at a time.</p>
           <div class="field">
-            <label class="f" for="qset">Who are you interviewing?</label>
+            <label class="f" for="qset" id="qsetLabel">Who is being interviewed?</label>
             <select id="qset">
               <option value="martial-artist">Martial Artist</option>
               <option value="artist">Artist</option>
@@ -462,6 +649,9 @@
               <option value="blank">Start from scratch</option>
             </select>
           </div>
+          <details class="advanced-inner" id="questionsEditor">
+            <summary><span class="sum-txt"><strong>See or edit the questions</strong><small id="qCount">8 questions ready — tap to preview or change them.</small></span><span class="chev" aria-hidden="true">⌄</span></summary>
+            <div class="details-body">
           <div id="qlist-edit"></div>
           <div class="btn-row">
             <button class="btn" id="addQ" type="button">
@@ -469,27 +659,41 @@
               Add a question
             </button>
           </div>
+            </div>
+          </details>
         </div>
 
-        <div class="card">
-          <h2>AI voice &amp; recording</h2>
-          <p class="sub">How the conversation runs. With everything on, it's hands-free: the AI asks, the guest answers, you tap Done.</p>
+        <div class="card" id="voiceCard">
+          <h2 id="voiceTitle">Step 2 — Audio or video?</h2>
+          <p class="sub" id="voiceSub">Pick one, choose the interviewer's voice, and run the sound check. Then tap Start below — it's hands-free from there.</p>
 
           <label class="f">Interview type</label>
           <div class="mode-grid" role="radiogroup" aria-label="Interview type">
             <button class="mode-card" type="button" role="radio" aria-checked="false" data-mode="audio">
               <span class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></span>
-              <span><strong>Audio interview<span class="mode-tag">Selected</span></strong><small>Microphone only — no camera. The full interview is saved as one audio file, with per-answer audio, transcript, and article.</small></span>
+              <span><strong>Audio interview<span class="mode-tag">Selected</span></strong><small>Microphone only — camera stays off. You get one audio file, a transcript, and the article.</small></span>
             </button>
             <button class="mode-card selected" type="button" role="radio" aria-checked="true" data-mode="video">
               <span class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-3.5v11L15 14"/></svg></span>
-              <span><strong>Video interview<span class="mode-tag">Selected</span></strong><small>Camera + microphone. The full interview is saved as one video file, ready to edit and post, plus audio, transcript, and article.</small></span>
+              <span><strong>Video interview<span class="mode-tag">Selected</span></strong><small>Camera + microphone. You get one video file, ready to post, plus the transcript and article.</small></span>
             </button>
           </div>
 
+          <div class="field" style="margin-top:4px;">
+            <label class="f" for="voiceSel">Interviewer voice <small>— US English, women &amp; men, most realistic first</small></label>
+            <select id="voiceSel"><option value="">Finding the most natural voice…</option></select>
+            <p class="voice-hint" id="voiceHint" aria-live="polite"></p>
+          </div>
+          <details class="advanced-inner" id="voiceAdvanced">
+            <summary><span class="sum-txt"><strong>More options</strong><small>Sound, camera, video format, and voice pace — the defaults work for most interviews.</small></span><span class="chev" aria-hidden="true">⌄</span></summary>
+            <div class="details-body">
           <button class="toggle on" type="button" data-setting="autoAsk" aria-pressed="true">
             <span class="knob"></span>
             <span class="t-txt"><strong>AI voice asks each question</strong><small>The interviewer voice reads every question out loud, one at a time, as you move through the interview.</small></span>
+          </button>
+          <button class="toggle on" type="button" data-setting="loudClear" aria-pressed="true">
+            <span class="knob"></span>
+            <span class="t-txt"><strong>Loud &amp; clear sound</strong><small>Recommended — questions play at full volume and answers record loud and clear, start to finish.</small></span>
           </button>
           <button class="toggle on" type="button" data-setting="autoRecord" aria-pressed="true">
             <span class="knob"></span>
@@ -498,6 +702,10 @@
           <button class="toggle on" type="button" data-setting="fullRec" aria-pressed="true">
             <span class="knob"></span>
             <span class="t-txt"><strong id="fullRecTitle">Record the full conversation audio too</strong><small id="fullRecSub">Alongside the video, one continuous audio recording of the whole interview, start to finish. Play the AI voice through speakers (not headphones) so the questions are captured in it too. Chapter timestamps for each question are saved with the recording.</small></span>
+          </button>
+          <button class="toggle on" type="button" data-setting="producer" aria-pressed="true">
+            <span class="knob"></span>
+            <span class="t-txt"><strong>Interview producer — live follow-ups</strong><small>Suggests follow-up questions from each answer. They stay tucked away until you open them.</small></span>
           </button>
 
           <div class="grid2" id="videoOptions" style="margin-top:16px;">
@@ -517,11 +725,6 @@
             </div>
           </div>
 
-          <div class="field" style="margin-top:16px;">
-            <label class="f" for="voiceSel">Interviewer voice <small>— US English, women &amp; men, most realistic first</small></label>
-            <select id="voiceSel"><option value="">Finding the most natural voice…</option></select>
-            <p class="voice-hint" id="voiceHint" aria-live="polite"></p>
-          </div>
           <div class="grid2">
             <div class="field">
               <label class="f" for="toneSel">Voice tone <small>— more options from any voice</small></label>
@@ -542,26 +745,169 @@
             </div>
           </div>
 
-          <div class="btn-row" style="align-items:center;">
+            </div>
+          </details>
+
+          <div class="btn-row" style="align-items:center; margin-top:16px;">
             <button class="btn" id="testBtn" type="button">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>
               <span id="testBtnTxt">Check voice, camera &amp; microphone</span>
             </button>
             <span class="rec-status" id="testStatus" aria-live="polite"></span>
           </div>
+          <p class="voice-hint"><strong>Before you start:</strong> turn the volume all the way up and stay within arm's length of the phone. The check plays the AI voice, then plays your own voice back so you can hear both.</p>
+          <div class="mic-meter" id="setupMeter" style="margin-top:12px;">
+            <span class="mm-label">Mic level</span>
+            <span class="mm-track"><i class="mm-fill" id="setupMeterFill"></i></span>
+            <span class="mm-state" id="setupMeterState">Not checked yet</span>
+          </div>
+          <audio id="micTestPlayback" controls class="hidden"></audio>
 
           <div class="note" id="mic-note" style="margin-top:16px;">
             <strong>Camera, microphone &amp; transcription:</strong> the full interview video, the conversation audio, and the per-answer recordings are all captured in the browser, and answers are transcribed live using your device's speech recognition (works best in Chrome). Nothing is uploaded anywhere — video, audio, and text stay on this device until you download them at the end. Download the video before closing this page. If transcription isn't available on this device, you can type answers instead.
           </div>
-          <div class="btn-row end" style="margin-top:18px;">
-            <button class="btn primary" id="startBtn" type="button" disabled>
-              <span id="startBtnTxt">Start the video interview</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-          </div>
         </div>
 
-        <div class="card">
+        <div class="start-bar" id="startBar">
+          <span class="start-hint" id="startHint">Step 1: enter the name above to start.</span>
+          <button class="btn primary" id="startBtn" type="button" disabled>
+            <span id="startBtnTxt">Start the video interview</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+
+        <div class="card" id="savedCard">
+          <h2>Saved interviews</h2>
+          <p class="sub">Your interviews save here automatically while this page is open. Tap <strong>Download interview</strong> to keep the recording on your phone for good (Save Video / Save to Files on iPhone).</p>
+          <ul class="saved-list" id="savedList"></ul>
+          <p class="voice-hint" id="savedHint"></p>
+        </div>
+
+        <details class="card advanced producer-only" id="intelCard">
+          <summary><span class="sum-txt"><strong>Guest intelligence</strong><small>Optional producer prep — research, timeline, sources, claims to verify. Tap to open.</small></span><span class="chev" aria-hidden="true">⌄</span></summary>
+          <div class="details-body">
+          <p class="sub">Research the guest before you record: profile, timeline, sources, and claims to verify. Turn the timeline into interview questions with one tap. Everything here is saved with the interview and rides in the package.</p>
+          <div class="field">
+            <label class="f" for="intelBio">Guest profile / research notes</label>
+            <textarea id="intelBio" rows="4" placeholder="Who they are, why now, what DAOS readers should know, angles to chase…"></textarea>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label class="f" for="intelTimeline">Research timeline <small>— one per line: year — what happened</small></label>
+              <textarea id="intelTimeline" rows="5" placeholder="1998 — Opened the first school in Brooklyn&#10;2015 — Won the regional title&#10;2024 — Launched the youth program"></textarea>
+            </div>
+            <div class="field">
+              <label class="f" for="intelSources">Source links <small>— one per line: label | link</small></label>
+              <textarea id="intelSources" rows="5" placeholder="Guest website | https://example.com&#10;Past feature | https://example.com/story"></textarea>
+            </div>
+          </div>
+          <ul class="mini-list" id="intelSourceList"></ul>
+          <div class="field" style="margin-top:14px;">
+            <label class="f" for="intelOutline">Interview outline notes <small>— the arc you want, topics in order, things not to miss</small></label>
+            <textarea id="intelOutline" rows="3" placeholder="Open on the origin story, build to the hardest year, close on what's next…"></textarea>
+          </div>
+          <div class="btn-row" style="margin-bottom:16px;">
+            <button class="btn" id="outlineFromTimelineBtn" type="button">Build questions from the timeline</button>
+            <button class="btn" id="scanClaimsBtn" type="button">Scan answers for claims to verify</button>
+          </div>
+          <label class="f">Claims to verify <small>— flag anything that needs a source before it publishes</small></label>
+          <ul class="mini-list" id="claimList"></ul>
+          <div class="claim-row" style="margin-top:10px;">
+            <input type="text" id="claimInput" class="c-txt" placeholder="Add a claim to check, e.g. “First school in the borough to…”" autocomplete="off" />
+            <button class="btn" id="addClaimBtn" type="button">Flag claim</button>
+          </div>
+          </div>
+        </details>
+
+        <details class="card advanced producer-only" id="rightsCard">
+          <summary><span class="sum-txt"><strong>Rights &amp; release</strong><small>Consent is asked on the recording automatically. Open to set the release, permitted uses, or an embargo.</small></span><span class="chev" aria-hidden="true">⌄</span></summary>
+          <div class="details-body">
+          <p class="sub">Consent, release, permitted uses, embargo, and corrections for this interview — recorded with it, checked before publishing, and included in the package.</p>
+          <div class="grid2">
+            <div class="field">
+              <label class="f" for="rightsConsent">Guest consent to record</label>
+              <select id="rightsConsent">
+                <option value="not-asked">Not asked yet</option>
+                <option value="granted">Granted</option>
+                <option value="declined">Declined</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="f" for="rightsRelease">Release form</label>
+              <select id="rightsRelease">
+                <option value="not-sent">Not sent</option>
+                <option value="sent">Sent — awaiting signature</option>
+                <option value="signed">Signed</option>
+                <option value="verbal">Verbal release on the recording</option>
+                <option value="not-required">Not required</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label class="f" for="rightsSignedBy">Signed by <small>— guest or guardian</small></label>
+              <input type="text" id="rightsSignedBy" placeholder="Full name" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label class="f" for="rightsSignedDate">Date signed</label>
+              <input type="date" id="rightsSignedDate" />
+            </div>
+          </div>
+          <label class="f">Permitted uses</label>
+          <div class="uses-grid" id="rightsUses">
+            <button class="toggle on" type="button" data-use="magazine" aria-pressed="true"><span class="knob"></span><span class="t-txt"><strong>DAOS Magazine issue</strong></span></button>
+            <button class="toggle on" type="button" data-use="website" aria-pressed="true"><span class="knob"></span><span class="t-txt"><strong>Website / article</strong></span></button>
+            <button class="toggle on" type="button" data-use="social" aria-pressed="true"><span class="knob"></span><span class="t-txt"><strong>Social media clips</strong></span></button>
+            <button class="toggle on" type="button" data-use="video" aria-pressed="true"><span class="knob"></span><span class="t-txt"><strong>Full video (YouTube etc.)</strong></span></button>
+            <button class="toggle on" type="button" data-use="audio" aria-pressed="true"><span class="knob"></span><span class="t-txt"><strong>Audio / podcast</strong></span></button>
+            <button class="toggle on" type="button" data-use="archive" aria-pressed="true"><span class="knob"></span><span class="t-txt"><strong>Oral-history archive</strong></span></button>
+          </div>
+          <div class="grid2" style="margin-top:6px;">
+            <div class="field">
+              <label class="f" for="rightsEmbargo">Embargo — do not publish before</label>
+              <input type="date" id="rightsEmbargo" />
+            </div>
+            <div class="field">
+              <label class="f" for="rightsLicense">Licensing notes</label>
+              <input type="text" id="rightsLicense" placeholder="e.g. Exclusive to DAOS for 90 days" autocomplete="off" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="f" for="rightsRestrictions">Restrictions <small>— anything off-limits, names to withhold, segments not to use</small></label>
+            <textarea id="rightsRestrictions" rows="2" placeholder="e.g. Don't publish the story about the lawsuit; no clips of the kids' class"></textarea>
+          </div>
+          <div class="field">
+            <label class="f" for="rightsCorrections">Corrections log</label>
+            <textarea id="rightsCorrections" rows="2" placeholder="Date — what was corrected, and where"></textarea>
+          </div>
+          <button class="toggle on" type="button" data-setting="recordConsent" aria-pressed="true">
+            <span class="knob"></span>
+            <span class="t-txt"><strong>Ask for recorded consent first</strong><small>The AI voice opens by asking the guest to state their name and confirm they agree to be recorded and published by DAOS Magazine — captured on the recording itself.</small></span>
+          </button>
+          <div class="btn-row">
+            <button class="btn" id="dlReleaseBtn" type="button">Download release record (.txt)</button>
+          </div>
+          </div>
+        </details>
+
+        <div class="card owner-only" id="archiveCard">
+          <h2>Oral-history archive</h2>
+          <p class="sub">Every saved interview, linked to the people, events, locations, organizations, and milestones it mentions. Search across all of them, or tap a connection to trace it from interview to interview.</p>
+          <div class="field">
+            <label class="f" for="archiveSearch">Search the archive <small>— names, places, organizations, years, or anything said in an answer</small></label>
+            <input type="text" id="archiveSearch" placeholder="e.g. Brooklyn, 1998, a name, a school…" autocomplete="off" />
+          </div>
+          <div id="archiveResults"></div>
+          <div id="archiveIndex"></div>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn" id="dlArchiveBtn" type="button">Download archive backup (.json)</button>
+            <button class="btn" id="importArchiveBtn" type="button">Import archive backup</button>
+            <input type="file" id="importArchiveInput" accept=".json,application/json" class="hidden" />
+          </div>
+          <p class="voice-hint">The backup carries every interview's text, links, intelligence, and rights record across sessions and devices — import it here to rebuild the archive. Recordings and photos travel in each interview's .zip package.</p>
+        </div>
+
+        <div class="card owner-only" id="creationCard">
           <h2>Creation record</h2>
           <p class="sub">The documented origin of this tool — the prompt, the date and time it was given, and how the system works — kept for copyright, trademark, and patent records.</p>
           <pre class="record" id="recordText"></pre>
@@ -617,12 +963,25 @@
               <span class="live-tag" id="liveTag">Transcribing</span>
             </div>
             <p class="rec-status" id="recStatus">Tap record, let the guest answer, then tap stop. Or type the answer below.</p>
+            <div class="mic-meter" id="ivMeter">
+              <span class="mm-label">Mic level</span>
+              <span class="mm-track"><i class="mm-fill" id="ivMeterFill"></i></span>
+              <span class="mm-state" id="ivMeterState">Waiting for the answer</span>
+            </div>
             <audio id="playback" controls class="hidden"></audio>
 
             <div class="field">
               <label class="f" for="answerText">Answer transcript <small>— edit freely; this is what goes into the article</small></label>
               <textarea id="answerText" rows="7" placeholder="The transcript appears here as the guest speaks…"></textarea>
             </div>
+
+            <details class="producer" id="producerPanel">
+              <summary><span class="sum-txt"><strong>Producer follow-ups</strong><small id="producerHint">Optional ideas from this answer — tap to open.</small></span><span class="chev" aria-hidden="true">⌄</span></summary>
+              <div class="details-body">
+                <p class="p-sub" id="producerSub">Follow-ups built from the names, years, and stories in the answer — not a generic list.</p>
+                <div id="producerList"></div>
+              </div>
+            </details>
 
             <div class="btn-row">
               <button class="btn" id="askBtn" type="button">
@@ -654,16 +1013,20 @@
             <div class="card saved-banner" id="savedBanner">
               <h2>Interview saved ✓</h2>
               <p class="sub" id="savedBannerTxt">This interview is saved in your Saved interviews.</p>
-              <div class="btn-row">
-                <button class="btn primary" id="savedPkgBtn" type="button">Download full package (.zip)</button>
+              <div class="btn-row" style="flex-direction:column; align-items:stretch;">
+                <button class="btn primary" id="dlInterviewBtn" type="button" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+                  <span id="dlInterviewTxt">Download the interview</span>
+                </button>
+                <button class="btn" id="savedPkgBtn" type="button">Download full package (.zip) — recording + article + transcript + photos</button>
                 <button class="btn" id="savedViewBtn" type="button">View saved interviews</button>
               </div>
-              <p class="voice-hint">Saved interviews stay in Interviewr while it's open — the .zip package is your permanent copy, and Interviewr warns you if you try to close before downloading it.</p>
+              <p class="voice-hint">On iPhone, Download opens the save sheet — pick <strong>Save Video</strong> to put the interview in Photos, or <strong>Save to Files</strong> to keep the file. Saved interviews stay in Interviewr while it's open, so download before closing; Interviewr warns you if you try to close first.</p>
             </div>
 
             <div class="card">
               <h2 id="fullRecTitle2">Full interview video — one file</h2>
-              <p class="sub" id="videoMeta">The whole interview recorded start to finish in a single file, ready to edit and post.</p>
+              <p class="sub" id="videoMeta">The interview in a single file, ready to edit and post. With Loud &amp; clear sound on, the questions played at full volume live and the answers are loud and clear, with a quiet beat while each question played — chapters mark where each question was asked.</p>
               <video id="videoPlayback" class="video-playback hidden" controls playsinline></video>
               <audio id="sessionPlayback" controls class="hidden"></audio>
               <div class="btn-row" style="flex-direction:column; align-items:stretch;">
@@ -719,6 +1082,74 @@
               <p class="voice-hint" id="photoHint">No photos yet — the article exports fine without them, but a cover photo makes the piece.</p>
             </div>
 
+            <details class="card advanced producer-only" id="contentCard">
+              <summary><span class="sum-txt"><strong>Content engine</strong><small>Highlights, clip plan, YouTube titles, captions, searchable transcript. Tap to open.</small></span><span class="chev" aria-hidden="true">⌄</span></summary>
+              <div class="details-body">
+              <p class="sub">One interview, ready to publish everywhere. Timestamps marked ≈ are estimated from the transcript's place in the recording.</p>
+              <label class="f">Highlights &amp; clip plan</label>
+              <ul class="mini-list" id="highlightList"></ul>
+              <div class="field" style="margin-top:14px;">
+                <label class="f" for="contentTitles">Suggested YouTube titles <small>— edit freely</small></label>
+                <textarea id="contentTitles" rows="5"></textarea>
+              </div>
+              <div class="field">
+                <label class="f" for="contentCaptions">Captions &amp; descriptions <small>— Instagram, TikTok / Shorts, YouTube</small></label>
+                <textarea id="contentCaptions" rows="10"></textarea>
+              </div>
+              <div class="btn-row" style="margin-bottom:16px;">
+                <button class="btn" id="regenContentBtn" type="button">Regenerate titles &amp; captions</button>
+                <button class="btn" id="copyCaptionsBtn" type="button">Copy captions</button>
+                <button class="btn" id="dlContentBtn" type="button">Download content pack (.txt)</button>
+                <button class="btn" id="dlSrtBtn" type="button">Download captions (.srt)</button>
+              </div>
+              <label class="f" for="transcriptSearch">Searchable transcript</label>
+              <input type="text" id="transcriptSearch" placeholder="Search everything the guest said…" autocomplete="off" />
+              <ul class="mini-list" id="transcriptResults" style="margin-top:6px;"></ul>
+              </div>
+            </details>
+
+            <details class="card advanced producer-only" id="rightsStatusCard">
+              <summary><span class="sum-txt"><strong>Rights &amp; publish readiness</strong><small>Consent, release, and embargo check. Tap to open.</small></span><span class="chev" aria-hidden="true">⌄</span></summary>
+              <div class="details-body">
+              <p class="sub">Checked against the consent, release, permitted uses, and embargo recorded for this interview.</p>
+              <div class="readiness" id="readinessBox"></div>
+              <ul class="mini-list" id="rightsSummary"></ul>
+              <div class="btn-row" style="margin-top:12px;">
+                <button class="btn" id="editRightsBtn" type="button">Edit rights &amp; release</button>
+                <button class="btn" id="dlReleaseBtn2" type="button">Download release record (.txt)</button>
+              </div>
+              </div>
+            </details>
+
+            <details class="card advanced producer-only" id="archiveLinksCard">
+              <summary><span class="sum-txt"><strong>Archive links</strong><small>People, events, places, and milestones for the oral-history archive. Tap to open.</small></span><span class="chev" aria-hidden="true">⌄</span></summary>
+              <div class="details-body">
+              <p class="sub">Link this interview into the oral-history archive. Comma-separated — Interviewr also picks up the guest, their organization, and years mentioned in answers automatically.</p>
+              <div class="field">
+                <label class="f" for="linkPeople">People mentioned</label>
+                <input type="text" id="linkPeople" placeholder="e.g. Sensei Rivera, Maria Lopez" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="f" for="linkEvents">Events</label>
+                <input type="text" id="linkEvents" placeholder="e.g. DAOS Party, 2019 regional finals" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="f" for="linkLocations">Locations</label>
+                <input type="text" id="linkLocations" placeholder="e.g. Brooklyn, Row House Harlem" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="f" for="linkOrgs">Organizations</label>
+                <input type="text" id="linkOrgs" placeholder="e.g. Vasquez Martial Arts, DAOS" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="f" for="linkMilestones">Historical milestones</label>
+                <input type="text" id="linkMilestones" placeholder="e.g. First school in the borough, 30th anniversary" autocomplete="off" />
+              </div>
+              <label class="f">Connected interviews</label>
+              <div id="archiveConnections"><p class="voice-hint">No connections yet — as more interviews are saved, shared people, places, and organizations link them here.</p></div>
+              </div>
+            </details>
+
             <div class="card">
               <h2>Export for the magazine</h2>
               <p class="sub">Take the finished piece and the raw material out of Interviewr.</p>
@@ -741,16 +1172,17 @@
                 </button>
                 <button class="btn dark" id="dlZipBtn" type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8M1 3h22v5H1zM10 12h4"/></svg>
-                  Full package (.zip) — article + photos + transcript + full interview recording + chapters + answer audio
+                  Full package (.zip) — recording + article + transcript + photos + extras
                 </button>
               </div>
             </div>
 
-            <div class="card">
-              <h2>Answer audio</h2>
-              <p class="sub">Each recorded answer, ready to keep or send to an editor.</p>
-              <ul class="audio-list" id="audioList"></ul>
-            </div>
+            <details class="card advanced" id="answerAudioCard">
+              <summary><span class="sum-txt"><strong>Answer audio</strong><small>Each recorded answer on its own. Tap to open.</small></span><span class="chev" aria-hidden="true">⌄</span></summary>
+              <div class="details-body">
+                <ul class="audio-list" id="audioList"></ul>
+              </div>
+            </details>
 
             <div class="card">
               <div class="btn-row">
@@ -837,18 +1269,56 @@
       };
 
       /* ================= State ================= */
+      /* Guest intelligence, rights & release, archive links, and the
+         content pack live on the interview itself, so they save, reopen,
+         and export with it. */
+      function blankIntel() {
+        return { bio: "", timeline: "", sources: "", outline: "", claims: [] };
+        /* claims: [{text, status: "unverified"|"checking"|"verified"|"disputed", note}] */
+      }
+      function blankRights() {
+        return {
+          consent: "not-asked", release: "not-sent", signedBy: "", signedDate: "",
+          uses: { magazine: true, website: true, social: true, video: true, audio: true, archive: true },
+          embargo: "", license: "", restrictions: "", corrections: ""
+        };
+      }
+      function blankLinks() {
+        return { people: "", events: "", locations: "", orgs: "", milestones: "" };
+      }
       var state = {
         guest: { name: "", org: "", category: "" },
-        questions: [],          // [{q, answer, skipped, audioBlob, audioUrl, duration}]
+        questions: [],          // [{q, answer, skipped, audioBlob, audioUrl, duration, followUp}]
         current: 0,
         recording: false,
         started: false,
         mode: "video",          // "audio" | "video" — chosen in setup
         savedId: null,          // id of this interview in the saved library
-        finished: false
+        finished: false,
+        intel: blankIntel(),
+        rights: blankRights(),
+        links: blankLinks(),
+        content: { titles: "", captions: "" }
       };
-      var settings = { autoAsk: true, autoRecord: true, fullRec: true, mode: "video", videoRec: true, camera: "user", videoFormat: "vertical", rate: 0.96, pitch: 1, toneRate: 1 };
+      var settings = { autoAsk: true, autoRecord: true, fullRec: true, producer: true, recordConsent: true, loudClear: true, mode: "video", videoRec: true, camera: "user", videoFormat: "vertical", rate: 0.96, pitch: 1, toneRate: 1 };
       var selectedVoice = null;
+      /* Guest mode (daosmedia.com / ?guest): the simple website version
+         sent to individuals. Owner-only and producer-only sections are
+         hidden by CSS before paint; this flag also keeps their files
+         out of a guest's .zip and switches the setup copy to plain
+         second-person steps. Jake's own version is unchanged. */
+      var GUEST_MODE = document.documentElement.getAttribute("data-guest") === "1";
+      function applyGuestCopy() {
+        if (!GUEST_MODE) return;
+        $("guestCardTitle").textContent = "Step 1 — About you";
+        $("guestCardSub").textContent = "Your name becomes the headline of your DAOS Magazine article.";
+        $("guestNameLabel").textContent = "Your full name *";
+        $("guestOrgLabel").innerHTML = "Company / organization <small>(optional)</small>";
+        $("questionsTitle").textContent = "Pick your category";
+        $("questionsSub").textContent = "Your questions load automatically. You'll hear them one at a time — just answer out loud.";
+        $("qsetLabel").textContent = "I am a…";
+        $("voiceSub").textContent = "Pick one, choose the interviewer's voice, and run the sound check. Then tap Start below — the AI voice asks each question and you just talk.";
+      }
 
       /* ================= Helpers ================= */
       function $(id) { return document.getElementById(id); }
@@ -878,7 +1348,36 @@
         a.download = filename;
         document.body.appendChild(a);
         a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        /* Keep the object URL alive well past the click — revoking it
+           quickly cancels large video/package downloads mid-flight. */
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+      }
+      /* Saving the interview itself (the one-file recording or the .zip
+         package). On phones — iPhone especially — a blob download link
+         often does nothing in Safari and in-app browsers, so hand the
+         file to the system share sheet instead: "Save Video" puts it in
+         Photos, "Save to Files" keeps it in Files. Desktop keeps the
+         normal download. If sharing is unavailable or refused, fall
+         back to the download link. */
+      function saveInterviewFile(filename, blob) {
+        var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        if (coarse && navigator.share && navigator.canShare) {
+          try {
+            var file = new File([blob], filename, { type: blob.type || "application/octet-stream" });
+            if (navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: filename }).then(function () {
+                toast("Interview saved — " + filename);
+              }, function (err) {
+                if (err && err.name === "AbortError") return; /* user closed the sheet */
+                download(filename, blob);
+                toast("Downloading " + filename + "…");
+              });
+              return;
+            }
+          } catch (e) { /* fall through to the download link */ }
+        }
+        download(filename, blob);
+        toast("Downloading " + filename + "…");
       }
 
       /* ================= Setup view ================= */
@@ -886,6 +1385,10 @@
 
       function renderEditor() {
         qlistEdit.innerHTML = "";
+        var qc = $("qCount");
+        if (qc) qc.textContent = state.questions.length +
+          (state.questions.length === 1 ? " question" : " questions") +
+          " ready — tap to preview or change them.";
         state.questions.forEach(function (item, i) {
           var row = document.createElement("div");
           row.className = "qrow";
@@ -904,7 +1407,7 @@
           qlistEdit.appendChild(row);
         });
       }
-      function blankQ() { return { q: "", answer: "", skipped: false, audioBlob: null, audioUrl: null, duration: 0 }; }
+      function blankQ() { return { q: "", answer: "", skipped: false, audioBlob: null, audioUrl: null, duration: 0, followUp: false }; }
       function loadSet(key) {
         state.questions = SETS[key].map(function (q) {
           var o = blankQ(); o.q = q; return o;
@@ -912,9 +1415,14 @@
         renderEditor(); validateSetup();
       }
       function validateSetup() {
-        var ok = $("guestName").value.trim().length > 0 &&
-          state.questions.some(function (x) { return x.q.trim().length > 0; });
-        $("startBtn").disabled = !ok;
+        var named = $("guestName").value.trim().length > 0;
+        var hasQ = state.questions.some(function (x) { return x.q.trim().length > 0; });
+        $("startBtn").disabled = !(named && hasQ);
+        var hint = $("startHint");
+        if (hint) hint.textContent = !named
+          ? "Step 1: enter " + (GUEST_MODE ? "your name" : "the guest's name") + " above to start."
+          : !hasQ ? "Add at least one question above."
+          : "Ready when you are — tap Start and answer out loud.";
       }
 
       $("qset").addEventListener("change", function () { loadSet(this.value); });
@@ -927,12 +1435,14 @@
       });
 
       /* ================= Voice & recording settings ================= */
-      document.querySelectorAll(".toggle").forEach(function (btn) {
+      document.querySelectorAll(".toggle[data-setting]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var key = btn.getAttribute("data-setting");
           settings[key] = !settings[key];
           btn.classList.toggle("on", settings[key]);
           btn.setAttribute("aria-pressed", settings[key] ? "true" : "false");
+          if (key === "producer") renderProducer();
+          if (key === "loudClear") setMode(settings.mode);
         });
       });
       /* Audio or video interview — the choice drives everything else:
@@ -956,15 +1466,17 @@
           ? "Record the full conversation audio too"
           : "Record the full interview audio — one file";
         $("fullRecSub").textContent = settings.videoRec
-          ? "Alongside the video, one continuous audio recording of the whole interview, start to finish. Play the AI voice through speakers (not headphones) so the questions are captured in it too. Chapter timestamps for each question are saved with the recording."
-          : "One continuous audio recording of the whole interview, start to finish — welcome, every question and answer, and the closing — on top of the per-answer audio. Play the AI voice through speakers (not headphones) so the questions are captured in it too. Chapter timestamps for each question are saved with it.";
-        $("startBtnTxt").textContent = settings.videoRec ? "Start the video interview" : "Start the audio interview";
+          ? "One continuous audio recording of the whole interview, alongside the video, with chapter timestamps for each question."
+          : "One continuous audio recording of the whole interview — one file — with chapter timestamps for each question.";
+        $("startBtnTxt").textContent = GUEST_MODE
+          ? (settings.videoRec ? "Start my video interview" : "Start my audio interview")
+          : (settings.videoRec ? "Start the video interview" : "Start the audio interview");
         $("testBtnTxt").textContent = settings.videoRec
           ? "Check voice, camera & microphone"
           : "Check voice & microphone";
         var note = settings.videoRec
-          ? "<strong>Camera, microphone &amp; transcription:</strong> the full interview video, the conversation audio, and the per-answer recordings are all captured in the browser, and answers are transcribed live using your device's speech recognition (works best in Chrome). Nothing is uploaded anywhere. Every interview is saved automatically in Saved interviews while Interviewr is open — download its package to keep it for good."
-          : "<strong>Microphone &amp; transcription:</strong> this is an audio interview — the camera stays off. The full interview audio and the per-answer recordings are captured in the browser, and answers are transcribed live using your device's speech recognition (works best in Chrome). Nothing is uploaded anywhere. Every interview is saved automatically in Saved interviews while Interviewr is open — download its package to keep it for good.";
+          ? "<strong>Private by design:</strong> recording and transcription happen on this device — nothing is uploaded. Download your interview at the end to keep it."
+          : "<strong>Private by design:</strong> the camera stays off, and recording and transcription happen on this device — nothing is uploaded. Download your interview at the end to keep it.";
         if (typeof SR !== "undefined" && !SR) {
           note += " <strong>Heads up:</strong> this browser doesn't support live transcription (Chrome works best) — you can still record and type or dictate answers with your keyboard's dictation key.";
         }
@@ -1197,32 +1709,1509 @@
         }
       });
 
+      /* Sound check, in the order that proves both levels: the AI voice
+         first (mic closed, so it plays at full volume exactly as it will
+         in the interview), then a few seconds of your own voice recorded
+         through the boost chain and played back. */
       $("testBtn").addEventListener("click", function () {
-        var st = $("testStatus");
-        if ("speechSynthesis" in window) {
-          speakText("Hi, I'm your DAOS Magazine interviewer. I'll ask the questions, and you just answer in your own words.", null);
-          st.textContent = "Playing the interviewer voice… checking microphone…";
-        } else {
-          st.textContent = "This device has no speech voice — questions will show on screen. Checking microphone…";
-        }
+        var st = $("testStatus"), btn = $("testBtn");
+        if (btn.disabled) return;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
           st.textContent = "Recording isn't supported in this browser — you can still type answers. Chrome works best.";
           return;
         }
-        ensureMic().then(function () {
-          if (!settings.videoRec) return null;
-          return ensureCamera();
-        }).then(function () {
-          st.textContent = settings.videoRec
-            ? "Voice, camera, and microphone are ready. You're set to start."
-            : "Voice and microphone are ready. You're set to start.";
-          if (!state.started) { releaseMic(); releaseCamera(); }
-        }).catch(function () {
-          st.textContent = settings.videoRec
-            ? "Camera or microphone is blocked — allow access in the browser to record the video, or switch to an audio interview above."
-            : "Microphone is blocked — allow mic access in the browser to record, or type the answers instead.";
-          if (!state.started) { releaseMic(); releaseCamera(); }
+        btn.disabled = true;
+        primeMicChain();
+        setTimeout(function () { btn.disabled = false; }, 25000);
+        function done() { btn.disabled = false; }
+        function micTest() {
+          st.textContent = "Now your voice — say a sentence or two, like you're answering a question…";
+          ensureMic().then(function () {
+            if (!settings.videoRec) return null;
+            return ensureCamera();
+          }).then(function () {
+            var track = recorderAudioTrack();
+            if (!track) throw new Error("no-mic-track");
+            var recorder = makeAudioRecorder(new MediaStream([track]));
+            var sampleChunks = [];
+            micPeakSinceRec = 0;
+            recorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) sampleChunks.push(ev.data); };
+            recorder.onstop = function () {
+              stopTrack(track);
+              var peak = micPeakSinceRec;
+              if (!state.started) { releaseMic(); releaseCamera(); }
+              var type = recorder.mimeType || "audio/webm";
+              var blob = new Blob(sampleChunks, { type: type });
+              var pb = $("micTestPlayback");
+              if (pb.src) URL.revokeObjectURL(pb.src);
+              pb.src = URL.createObjectURL(blob);
+              pb.volume = 1;
+              pb.classList.remove("hidden");
+              var playPromise = pb.play();
+              if (playPromise && playPromise.catch) playPromise.catch(function () {});
+              st.textContent = peak < 0.03
+                ? "That came in very quiet — move closer to the phone, make sure nothing covers the microphone, and run the check again. The AI voice above is the level questions will play at."
+                : (settings.videoRec ? "Voice, camera, and microphone are ready. " : "Voice and microphone are ready. ") +
+                  "That's your voice at recording level — loud and clear. You're set to start.";
+              done();
+            };
+            recorder.start(250);
+            var left = 4;
+            st.textContent = "Recording your voice — keep talking… " + left;
+            var countdown = setInterval(function () {
+              left--;
+              if (left > 0) st.textContent = "Recording your voice — keep talking… " + left;
+              else {
+                clearInterval(countdown);
+                if (recorder.state !== "inactive") { try { recorder.stop(); } catch (e) {} }
+              }
+            }, 1000);
+          }).catch(function () {
+            st.textContent = settings.videoRec
+              ? "Camera or microphone is blocked — allow access in the browser to record the video, or switch to an audio interview above."
+              : "Microphone is blocked — allow mic access in the browser to record, or type the answers instead.";
+            if (!state.started) { releaseMic(); releaseCamera(); }
+            done();
+          });
+        }
+        if ("speechSynthesis" in window) {
+          st.textContent = "Playing the interviewer voice at full volume…";
+          speakText("Hi, I'm your DAOS Magazine interviewer. I'll ask the questions, and you just answer in your own words.", micTest);
+        } else {
+          st.textContent = "This device has no speech voice — questions will show on screen. Checking microphone…";
+          micTest();
+        }
+      });
+
+      /* ================= Interview producer =================
+         The producer listens to the answer as it's transcribed and
+         suggests follow-ups built from what the guest actually said:
+         the people, places, years, and numbers they mention, the
+         story threads they open, and the claims worth pressing on.
+         It runs entirely on this device, on the live transcript —
+         no answer text leaves the page. */
+      function splitSentences(text) {
+        var m = String(text || "").replace(/\s+/g, " ").trim()
+          .match(/[^.!?]+[.!?]+["'”)]?|[^.!?]+$/g);
+        return (m || []).map(function (s) { return s.trim(); }).filter(Boolean);
+      }
+      function snippet(s, max) {
+        s = String(s || "").trim();
+        max = max || 110;
+        return s.length > max ? s.slice(0, max - 1).trim() + "…" : s;
+      }
+      function extractEntities(text) {
+        var out = { people: [], places: [], years: [], numbers: [], quotes: [] };
+        var seen = {};
+        function push(list, val) {
+          val = String(val || "").trim().replace(/[.,;:]+$/, "");
+          var key = list + ":" + val.toLowerCase();
+          if (val.length < 2 || seen[key]) return;
+          seen[key] = true;
+          out[list].push(val);
+        }
+        var m;
+        var yearRe = /\b(19\d{2}|20[0-2]\d)\b/g;
+        while ((m = yearRe.exec(text))) push("years", m[1]);
+        var numRe = /(\$\s?[\d,]+(?:\.\d+)?\s?(?:million|thousand|k)?|\b\d[\d,]*\s+(?:years|students|kids|people|fights|wins|titles|belts|albums|songs|shows|followers|subscribers|members|locations|schools|books|films|episodes)\b|\b\d+(?:st|nd|rd|th)\b)/gi;
+        while ((m = numRe.exec(text))) push("numbers", m[1]);
+        var quoteRe = /["“]([^"”]{4,80})["”]/g;
+        while ((m = quoteRe.exec(text))) push("quotes", m[1]);
+        /* Capitalized phrases mid-sentence are usually names or places. */
+        var capRe = /(?:^|[.!?]\s+|\s)([A-Z][a-z]+(?:\s+(?:[A-Z][a-z]+|de|la|van|von)){0,3})/g;
+        var stop = { "I": 1, "The": 1, "And": 1, "But": 1, "So": 1, "When": 1, "Then": 1, "That": 1, "This": 1, "It": 1, "He": 1, "She": 1, "We": 1, "They": 1, "My": 1, "In": 1, "On": 1, "At": 1, "For": 1, "A": 1, "An": 1, "If": 1, "You": 1, "What": 1, "How": 1, "DAOS": 1, "Daous": 1 };
+        splitSentences(text).forEach(function (sentence) {
+          var words = sentence.split(/\s+/);
+          words.forEach(function (word, i) {
+            if (i === 0) return; /* sentence opener, not a name signal */
+            var clean = word.replace(/[^A-Za-z'’-]/g, "");
+            if (/^[A-Z][a-z]{2,}$/.test(clean) && !stop[clean]) {
+              /* Gather a following capitalized word into one phrase. */
+              var phrase = clean;
+              var next = (words[i + 1] || "").replace(/[^A-Za-z'’-]/g, "");
+              if (/^[A-Z][a-z]{2,}$/.test(next) && !stop[next]) phrase += " " + next;
+              push("people", phrase);
+            }
+          });
         });
+        var placeRe = /\b(?:in|from|to|at|near)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?(?:,\s*[A-Z]{2})?)/g;
+        while ((m = placeRe.exec(text))) {
+          if (!stop[m[1].split(" ")[0]]) push("places", m[1]);
+        }
+        return out;
+      }
+      var PRODUCER_THEMES = [
+        { re: /\b(mentor|teacher|sensei|sifu|coach|master|trained under|learned from)\b/i, q: "Tell us about that teacher — what did they see in you, and what's the one lesson you still hear in your head today?" },
+        { re: /\b(injur|hurt|pain|surgery|broke|broken|hospital|recovery|torn)\w*/i, q: "Take us into that injury — what happened, and what did coming back from it teach you that winning never could?" },
+        { re: /\b(afraid|scared|fear|doubt|nervous|terrified|wanted to quit|almost quit|gave up)\b/i, q: "You mentioned that fear — what exactly were you afraid of in that moment, and what got you through it?" },
+        { re: /\b(fail|failure|lost|loss|defeat|rejected|fired|bankrupt|closed down|setback)\w*/i, q: "Walk us through that setback — what did it cost you, and what did you do differently because of it?" },
+        { re: /\b(money|broke|rent|bills|couldn't afford|struggl|hustl|two jobs|sleeping in)\w*/i, q: "What did that stretch actually look like day to day — how did you keep going when the money wasn't there?" },
+        { re: /\b(mother|mom|father|dad|grandmother|grandfather|family|my kids|my son|my daughter)\b/i, q: "How did your family shape this — is there a moment with them that still drives you?" },
+        { re: /\b(first time|first day|walked in|started out|in the beginning|back then)\b/i, q: "Take us back to that first day — what do you remember seeing, hearing, and feeling?" },
+        { re: /\b(changed everything|turning point|that day|from that moment|never the same|wake-up call)\b/i, q: "That sounds like the turning point. What was different about you the day after it happened?" },
+        { re: /\b(bullied|bullying|picked on|protected|stood up|self-defense|attacked)\b/i, q: "Tell us that story in full — who was involved, and how did it change what you do today?" },
+        { re: /\b(champion|title|belt|trophy|won|victory|competition|tournament)\w*/i, q: "Take us into that moment of winning — who was across from you, and what was going through your mind?" },
+        { re: /\b(community|kids|youth|students|give back|neighborhood|program)\b/i, q: "Tell us about one person from that community whose story has stayed with you." },
+        { re: /\b(faith|god|pray|spiritual|church|meditat)\w*/i, q: "How does your faith or inner life show up in the work — is there a practice you never skip?" },
+        { re: /\b(rival|opponent|enemy|against him|against her|rematch)\b/i, q: "Tell us about that rival — what did facing them bring out of you?" },
+        { re: /\b(discipline|routine|every day|4 ?am|5 ?am|training camp|grind)\b/i, q: "Walk us through that routine hour by hour — what does the discipline actually look like?" },
+        { re: /\b(dream|goal|vision|one day|legacy|remember me)\b/i, q: "Paint that picture for us — when that dream is real, what does an ordinary day look like?" }
+      ];
+      function producerSuggestions(answer, question) {
+        var text = String(answer || "").trim();
+        if (text.length < 40) return [];
+        var sentences = splitSentences(text);
+        var ent = extractEntities(text);
+        var out = [];
+        var asked = state.questions.map(function (x) { return x.q.toLowerCase(); });
+        function add(q, why) {
+          if (out.length >= 4) return;
+          if (asked.indexOf(q.toLowerCase()) > -1) return;
+          if (out.some(function (s) { return s.q === q; })) return;
+          out.push({ q: q, why: why });
+        }
+        /* Story threads the guest opened but didn't finish. */
+        sentences.forEach(function (s) {
+          if (/\b(one day|there was a time|i remember|this one time|long story)\b/i.test(s)) {
+            add("You started a story there — take us into that moment. Where were you, who was there, and what happened next?",
+              "The guest opened a story: “" + snippet(s) + "”");
+          }
+        });
+        /* Themes with a human story inside them. */
+        PRODUCER_THEMES.forEach(function (theme) {
+          var hit = sentences.filter(function (s) { return theme.re.test(s); })[0];
+          if (hit) add(theme.q, "From this answer: “" + snippet(hit) + "”");
+        });
+        /* Named people and places deserve a beat of their own. */
+        var guestFirst = (state.guest.name || "").split(/\s+/)[0].toLowerCase();
+        ent.people.filter(function (p) {
+          return p.toLowerCase().indexOf(guestFirst) !== 0;
+        }).slice(0, 2).forEach(function (person) {
+          add("You mentioned " + person + " — who are they to you, and what's a moment with them you'll never forget?",
+            "Named in this answer: " + person);
+        });
+        ent.places.slice(0, 1).forEach(function (place) {
+          add("What did " + place + " give you that nowhere else could — how did that place shape you?",
+            "Place named in this answer: " + place);
+        });
+        ent.years.slice(0, 1).forEach(function (year) {
+          add("Take us back to " + year + " — what was your life like then, and what was about to change?",
+            "Year mentioned in this answer: " + year);
+        });
+        /* Numbers and superlatives are claims — press for the proof. */
+        var claimSentence = sentences.filter(function (s) {
+          return /\b(first|only|biggest|best|greatest|most|never|always|everyone|nobody)\b/i.test(s) ||
+            ent.numbers.some(function (n) { return s.indexOf(n) > -1; });
+        })[0];
+        if (claimSentence) {
+          add("That's a big statement — walk us through how you got there, step by step, so people understand what it took.",
+            "Worth pressing on: “" + snippet(claimSentence) + "”");
+        }
+        /* Vague answers hide the real story. */
+        if (/\b(a lot|many things|stuff|somehow|eventually|things happened|it was hard|it was tough)\b/i.test(text) && text.length < 400) {
+          add("Give us one specific example — a single day or moment that shows exactly what you mean.",
+            "The answer stays general here; a concrete scene will land harder.");
+        }
+        /* Always leave the interviewer one strong closer for this answer. */
+        if (text.length > 220) {
+          add("What's the part of that story most people never hear — the part you usually leave out?",
+            "A long, rich answer — there's usually one more layer under it.");
+        }
+        return out.slice(0, 4);
+      }
+      var producerTimer = null;
+      function renderProducerSoon() {
+        clearTimeout(producerTimer);
+        producerTimer = setTimeout(renderProducer, 700);
+      }
+      function renderProducer() {
+        var panel = $("producerPanel");
+        if (!panel) return;
+        panel.classList.toggle("hidden", !settings.producer);
+        if (!settings.producer) return;
+        var list = $("producerList");
+        var answer = $("answerText") ? $("answerText").value : "";
+        var item = state.questions[state.current];
+        var suggestions = producerSuggestions(answer, item ? item.q : "");
+        list.innerHTML = "";
+        var ph = $("producerHint");
+        if (ph) ph.textContent = suggestions.length
+          ? suggestions.length + (suggestions.length === 1 ? " follow-up idea" : " follow-up ideas") + " from this answer — tap to open."
+          : "Optional ideas from this answer — tap to open.";
+        if (!suggestions.length) {
+          list.innerHTML = '<p class="p-sub" style="margin:0;">' +
+            (answer.trim().length < 40
+              ? "Listening… as the guest answers, follow-ups built from their words will appear here."
+              : "No strong follow-up thread in this answer yet — the next question is ready when you are.") +
+            "</p>";
+          return;
+        }
+        suggestions.forEach(function (s) {
+          var div = document.createElement("div");
+          div.className = "sugg";
+          div.innerHTML =
+            '<p class="s-q"><span class="tag red">Follow-up</span>' + esc(s.q) + "</p>" +
+            '<p class="s-why">' + esc(s.why) + "</p>" +
+            '<div class="btn-row">' +
+            '<button class="btn small primary" type="button" data-act="ask">Ask this now</button>' +
+            '<button class="btn small" type="button" data-act="add">Add to question list</button>' +
+            "</div>";
+          div.querySelectorAll("button[data-act]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              if (btn.getAttribute("data-act") === "ask") askFollowUpNow(s.q);
+              else addFollowUpToList(s.q);
+            });
+          });
+          list.appendChild(div);
+        });
+      }
+      function insertQuestionAt(index, q) {
+        var item = blankQ();
+        item.q = q;
+        item.followUp = true;
+        state.questions.splice(index, 0, item);
+        /* Chapter marks are keyed by question index — shift them so
+           already-asked questions keep their timestamps. */
+        var shifted = {};
+        Object.keys(chapteredQuestions).forEach(function (k) {
+          var n = parseInt(k, 10);
+          shifted[n >= index ? n + 1 : n] = true;
+        });
+        chapteredQuestions = shifted;
+        return item;
+      }
+      function askFollowUpNow(q) {
+        saveCurrent(false);
+        stopRecording();
+        insertQuestionAt(state.current + 1, q);
+        syncSaved();
+        loadQuestion(state.current + 1);
+        toast("Follow-up added — the AI voice is asking it now.");
+      }
+      function addFollowUpToList(q) {
+        var item = blankQ();
+        item.q = q;
+        item.followUp = true;
+        state.questions.push(item);
+        renderSideList();
+        renderProducer();
+        syncSaved();
+        toast("Follow-up added to the end of the question list.");
+      }
+
+      /* ================= Guest intelligence ================= */
+      var CLAIM_STATUSES = [
+        ["unverified", "Unverified"],
+        ["checking", "Checking"],
+        ["verified", "Verified"],
+        ["disputed", "Disputed / cut"]
+      ];
+      function claimStatusLabel(v) {
+        var found = CLAIM_STATUSES.filter(function (s) { return s[0] === v; })[0];
+        return found ? found[1] : v;
+      }
+      function parseSources(text) {
+        return String(text || "").split(/\n/).map(function (line) {
+          line = line.trim();
+          if (!line) return null;
+          var parts = line.split("|");
+          var label = (parts[0] || "").trim();
+          var url = (parts[1] || "").trim();
+          if (!url && /^https?:\/\//i.test(label)) { url = label; label = url; }
+          return { label: label || url, url: url };
+        }).filter(Boolean);
+      }
+      function parseTimeline(text) {
+        return String(text || "").split(/\n/).map(function (line) {
+          line = line.trim();
+          if (!line) return null;
+          var m = line.match(/^(\d{4})\s*[-—:]\s*(.+)$/);
+          return m ? { year: m[1], event: m[2].trim() } : { year: "", event: line };
+        }).filter(Boolean).sort(function (a, b) {
+          return (a.year || "9999") < (b.year || "9999") ? -1 : 1;
+        });
+      }
+      function renderIntel() {
+        var list = $("claimList");
+        if (list) {
+          list.innerHTML = "";
+          if (!state.intel.claims.length) {
+            list.innerHTML = '<li><span class="m-sub">No claims flagged yet. Add one above, or scan the answers after the interview.</span></li>';
+          }
+          state.intel.claims.forEach(function (claim, i) {
+            var li = document.createElement("li");
+            var tagClass = claim.status === "verified" ? "ok" : claim.status === "disputed" ? "red" : "warn";
+            li.innerHTML =
+              '<div class="claim-row">' +
+              '<span class="c-txt"><span class="tag ' + tagClass + '">' + esc(claimStatusLabel(claim.status)) + "</span>" +
+              '<span class="m-main">' + esc(claim.text) + "</span>" +
+              (claim.note ? '<span class="m-sub" style="display:block;">' + esc(claim.note) + "</span>" : "") +
+              "</span>" +
+              '<select aria-label="Claim status">' +
+              CLAIM_STATUSES.map(function (s) {
+                return '<option value="' + s[0] + '"' + (s[0] === claim.status ? " selected" : "") + ">" + s[1] + "</option>";
+              }).join("") +
+              "</select>" +
+              '<button class="btn small" type="button">Remove</button>' +
+              "</div>";
+            li.querySelector("select").addEventListener("change", function () {
+              claim.status = this.value;
+              renderIntel();
+              syncSaved();
+            });
+            li.querySelector("button").addEventListener("click", function () {
+              state.intel.claims.splice(i, 1);
+              renderIntel();
+              syncSaved();
+            });
+            list.appendChild(li);
+          });
+        }
+        var sources = $("intelSourceList");
+        if (sources) {
+          var parsed = parseSources(state.intel.sources);
+          sources.innerHTML = parsed.map(function (s) {
+            var safe = /^https?:\/\//i.test(s.url);
+            return "<li>" + (safe
+              ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + "</a>"
+              : '<span class="m-main">' + esc(s.label) + "</span>") + "</li>";
+          }).join("");
+        }
+      }
+      function addClaim(text, note) {
+        text = String(text || "").trim();
+        if (!text) return false;
+        var exists = state.intel.claims.some(function (c) {
+          return c.text.toLowerCase() === text.toLowerCase();
+        });
+        if (exists) return false;
+        state.intel.claims.push({ text: text, status: "unverified", note: note || "" });
+        return true;
+      }
+      function scanClaims(quiet) {
+        var added = 0;
+        state.questions.forEach(function (item, qi) {
+          splitSentences(item.answer).forEach(function (s) {
+            var ent = extractEntities(s);
+            var isClaim = ent.numbers.length > 0 ||
+              /\b(first|only|biggest|best|greatest|most|youngest|oldest|undefeated|champion of|record)\b/i.test(s);
+            if (isClaim && s.length > 25 && addClaim(snippet(s, 220), "From question " + (qi + 1) + " — verify before publishing.")) added++;
+          });
+        });
+        renderIntel();
+        syncSaved();
+        if (!quiet) toast(added
+          ? added + (added === 1 ? " claim" : " claims") + " flagged for verification — see Guest intelligence."
+          : "No new claims found in the answers yet.");
+        return added;
+      }
+      function intelText() {
+        var lines = [];
+        lines.push("DAOS MAGAZINE — GUEST INTELLIGENCE");
+        lines.push("Guest: " + (state.guest.name || $("guestName").value.trim()));
+        if (state.guest.category) lines.push("Guest type: " + state.guest.category);
+        if (state.guest.org) lines.push("Company / Org: " + state.guest.org);
+        lines.push("========================================");
+        lines.push("");
+        lines.push("PROFILE / RESEARCH NOTES");
+        lines.push(state.intel.bio.trim() || "(none recorded)");
+        lines.push("");
+        lines.push("RESEARCH TIMELINE");
+        var timeline = parseTimeline(state.intel.timeline);
+        if (timeline.length) timeline.forEach(function (t) {
+          lines.push((t.year ? t.year + " — " : "") + t.event);
+        });
+        else lines.push("(none recorded)");
+        lines.push("");
+        lines.push("SOURCE LINKS");
+        var sources = parseSources(state.intel.sources);
+        if (sources.length) sources.forEach(function (s) {
+          lines.push("- " + s.label + (s.url && s.url !== s.label ? " | " + s.url : ""));
+        });
+        else lines.push("(none recorded)");
+        lines.push("");
+        lines.push("INTERVIEW OUTLINE NOTES");
+        lines.push(state.intel.outline.trim() || "(none recorded)");
+        lines.push("");
+        lines.push("CLAIMS TO VERIFY");
+        if (state.intel.claims.length) state.intel.claims.forEach(function (c) {
+          lines.push("- [" + claimStatusLabel(c.status) + "] " + c.text + (c.note ? " (" + c.note + ")" : ""));
+        });
+        else lines.push("(none flagged)");
+        return lines.join("\n");
+      }
+
+      /* ================= Rights & release ================= */
+      var USE_LABELS = {
+        magazine: "DAOS Magazine issue", website: "Website / article",
+        social: "Social media clips", video: "Full video (YouTube etc.)",
+        audio: "Audio / podcast", archive: "Oral-history archive"
+      };
+      var CONSENT_LABELS = { "not-asked": "Not asked yet", granted: "Granted", declined: "Declined" };
+      var RELEASE_LABELS = {
+        "not-sent": "Not sent", sent: "Sent — awaiting signature", signed: "Signed",
+        verbal: "Verbal release on the recording", "not-required": "Not required"
+      };
+      function embargoActive() {
+        if (!state.rights.embargo) return false;
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return new Date(state.rights.embargo + "T00:00:00") > today;
+      }
+      function publishReadiness() {
+        var r = state.rights;
+        var blockers = [], warnings = [];
+        if (r.consent === "declined") blockers.push("The guest declined consent to record.");
+        else if (r.consent !== "granted") warnings.push("Consent to record isn't marked granted yet.");
+        if (r.release === "not-sent") warnings.push("No release form has been sent.");
+        else if (r.release === "sent") warnings.push("The release form is still awaiting signature.");
+        if (embargoActive()) blockers.push("Under embargo — do not publish before " + r.embargo + ".");
+        var uses = Object.keys(USE_LABELS).filter(function (k) { return r.uses[k]; });
+        if (!uses.length) blockers.push("No permitted uses are switched on.");
+        var unverified = state.intel.claims.filter(function (c) {
+          return c.status === "unverified" || c.status === "checking";
+        }).length;
+        if (unverified) warnings.push(unverified + (unverified === 1 ? " claim is" : " claims are") + " still unverified.");
+        var disputed = state.intel.claims.filter(function (c) { return c.status === "disputed"; }).length;
+        if (disputed) warnings.push(disputed + (disputed === 1 ? " disputed claim needs" : " disputed claims need") + " cutting or correcting.");
+        return { blockers: blockers, warnings: warnings, ready: !blockers.length && !warnings.length };
+      }
+      function renderRights() {
+        var box = $("readinessBox");
+        if (!box) return;
+        var r = state.rights;
+        var readiness = publishReadiness();
+        box.className = "readiness " + (readiness.blockers.length ? "hold" : readiness.ready ? "ready" : "");
+        var html = "";
+        if (readiness.blockers.length) {
+          html = "<strong>Hold — do not publish yet</strong>" + readiness.blockers.map(esc).join("<br>");
+          if (readiness.warnings.length) html += "<br>" + readiness.warnings.map(esc).join("<br>");
+        } else if (readiness.ready) {
+          html = "<strong>Clear to publish ✓</strong>Consent, release, permitted uses, and claims are all in order.";
+        } else {
+          html = "<strong>Almost there</strong>" + readiness.warnings.map(esc).join("<br>");
+        }
+        box.innerHTML = html;
+        var uses = Object.keys(USE_LABELS).filter(function (k) { return r.uses[k]; })
+          .map(function (k) { return USE_LABELS[k]; });
+        var rows = [
+          ["Consent to record", CONSENT_LABELS[r.consent] || r.consent],
+          ["Release form", RELEASE_LABELS[r.release] || r.release],
+          ["Signed by", r.signedBy || "—"],
+          ["Date signed", r.signedDate || "—"],
+          ["Permitted uses", uses.length ? uses.join(", ") : "None"],
+          ["Embargo", r.embargo ? (embargoActive() ? "Until " + r.embargo + " (active)" : r.embargo + " (passed)") : "None"],
+          ["Licensing", r.license || "—"],
+          ["Restrictions", r.restrictions || "None recorded"],
+          ["Corrections", r.corrections || "None recorded"]
+        ];
+        $("rightsSummary").innerHTML = rows.map(function (row) {
+          return '<li><span class="m-main">' + esc(row[0]) + ':</span> <span class="m-sub">' + esc(row[1]) + "</span></li>";
+        }).join("");
+      }
+      function releaseText() {
+        var r = state.rights;
+        var guest = state.guest.name || $("guestName").value.trim() || "____________________";
+        var uses = Object.keys(USE_LABELS).filter(function (k) { return r.uses[k]; })
+          .map(function (k) { return USE_LABELS[k]; });
+        var readiness = publishReadiness();
+        var lines = [];
+        lines.push("DAOS MAGAZINE — INTERVIEW RIGHTS & RELEASE RECORD");
+        lines.push("Deadly Art of Survival (DAOS) Magazine");
+        lines.push("========================================");
+        lines.push("");
+        lines.push("Guest: " + guest);
+        if (state.guest.category) lines.push("Guest type: " + state.guest.category);
+        if (state.guest.org) lines.push("Company / Org: " + state.guest.org);
+        lines.push("Interview date: " + todayStr());
+        lines.push("Interview type: " + ((state.mode || settings.mode) === "video" ? "Video" : "Audio"));
+        lines.push("");
+        lines.push("CONSENT & RELEASE");
+        lines.push("Consent to record: " + (CONSENT_LABELS[r.consent] || r.consent));
+        lines.push("Release form: " + (RELEASE_LABELS[r.release] || r.release));
+        lines.push("Signed by: " + (r.signedBy || "____________________"));
+        lines.push("Date signed: " + (r.signedDate || "____________________"));
+        lines.push("");
+        lines.push("PERMITTED USES");
+        if (uses.length) uses.forEach(function (u) { lines.push("- " + u); });
+        else lines.push("(none granted)");
+        var withheld = Object.keys(USE_LABELS).filter(function (k) { return !r.uses[k]; })
+          .map(function (k) { return USE_LABELS[k]; });
+        if (withheld.length) {
+          lines.push("");
+          lines.push("USES NOT GRANTED");
+          withheld.forEach(function (u) { lines.push("- " + u); });
+        }
+        lines.push("");
+        lines.push("EMBARGO");
+        lines.push(r.embargo ? "Do not publish before " + r.embargo + "." : "No embargo.");
+        lines.push("");
+        lines.push("LICENSING NOTES");
+        lines.push(r.license.trim() || "(none recorded)");
+        lines.push("");
+        lines.push("RESTRICTIONS");
+        lines.push(r.restrictions.trim() || "(none recorded)");
+        lines.push("");
+        lines.push("CORRECTIONS LOG");
+        lines.push(r.corrections.trim() || "(none recorded)");
+        lines.push("");
+        lines.push("PUBLISH READINESS AT EXPORT");
+        if (readiness.blockers.length) {
+          lines.push("HOLD — do not publish:");
+          readiness.blockers.forEach(function (b) { lines.push("- " + b); });
+        } else if (readiness.ready) lines.push("Clear to publish.");
+        else {
+          lines.push("Almost there:");
+          readiness.warnings.forEach(function (w) { lines.push("- " + w); });
+        }
+        lines.push("");
+        lines.push("RELEASE STATEMENT (for signature)");
+        lines.push("I, " + guest + ", agree to be interviewed and recorded by DAOS");
+        lines.push("Magazine, and grant DAOS Magazine permission to publish, edit,");
+        lines.push("and distribute the interview — including my name, voice, image,");
+        lines.push("and likeness — for the permitted uses listed above, subject to");
+        lines.push("any embargo and restrictions recorded in this document.");
+        lines.push("");
+        lines.push("Guest signature: ____________________   Date: ____________");
+        lines.push("");
+        lines.push("Guardian signature (if under 18): ____________________   Date: ____________");
+        lines.push("");
+        lines.push("DAOS Magazine representative: ____________________   Date: ____________");
+        return lines.join("\n");
+      }
+      function syncRightsForm() {
+        $("rightsConsent").value = state.rights.consent;
+        $("rightsRelease").value = state.rights.release;
+        $("rightsSignedBy").value = state.rights.signedBy;
+        $("rightsSignedDate").value = state.rights.signedDate;
+        $("rightsEmbargo").value = state.rights.embargo;
+        $("rightsLicense").value = state.rights.license;
+        $("rightsRestrictions").value = state.rights.restrictions;
+        $("rightsCorrections").value = state.rights.corrections;
+        document.querySelectorAll("#rightsUses .toggle").forEach(function (btn) {
+          var on = !!state.rights.uses[btn.getAttribute("data-use")];
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+      function syncIntelForm() {
+        $("intelBio").value = state.intel.bio;
+        $("intelTimeline").value = state.intel.timeline;
+        $("intelSources").value = state.intel.sources;
+        $("intelOutline").value = state.intel.outline;
+        renderIntel();
+      }
+      function syncLinksForm() {
+        $("linkPeople").value = state.links.people;
+        $("linkEvents").value = state.links.events;
+        $("linkLocations").value = state.links.locations;
+        $("linkOrgs").value = state.links.orgs;
+        $("linkMilestones").value = state.links.milestones;
+      }
+
+      /* ================= Content engine =================
+         One interview in, a publication package out: timestamped
+         highlights scored from the transcript, a short-form clip
+         plan cut from the chapter marks, YouTube titles, social
+         captions, an .srt caption file, and a searchable transcript.
+         Timestamps come from the chapter marks; a highlight inside
+         an answer is placed by its position in that answer, so those
+         are marked ≈ (estimated). */
+      function questionSpan(i) {
+        /* Chapter marks: Intro, then one per question, then Closing. */
+        var marks = chapters.filter(function (c) { return /^Question \d+:/.test(c.label); });
+        var mark = null, next = null;
+        marks.forEach(function (c) {
+          var n = parseInt(c.label.match(/^Question (\d+):/)[1], 10) - 1;
+          if (n === i) mark = c;
+          if (n === i + 1) next = c;
+        });
+        if (!mark) return null;
+        var end = next ? next.t : Math.max(videoDuration, sessionDuration, mark.t);
+        return { start: mark.t, end: Math.max(end, mark.t) };
+      }
+      function highlightScore(sentence) {
+        var s = sentence.toLowerCase();
+        var score = 0;
+        if (sentence.length >= 50 && sentence.length <= 220) score += 3;
+        else if (sentence.length > 220) score += 1;
+        if (/\b(i|my|we)\b/.test(s)) score += 2;
+        if (/\b(never|always|first|only|best|worst|hardest|greatest|biggest|nobody|everybody)\b/.test(s)) score += 3;
+        if (/\b(afraid|scared|cried|tears|proud|love|hate|dream|believe|remember|promise|fight|survive|survival)\b/.test(s)) score += 3;
+        if (/\d/.test(s)) score += 2;
+        if (/\b(because|that's why|the truth|honestly|real talk|listen)\b/.test(s)) score += 2;
+        if (/^(yeah|yes|no|well|so|and|but)\b/.test(s)) score -= 2;
+        return score;
+      }
+      function buildHighlights() {
+        var highlights = [];
+        state.questions.forEach(function (item, qi) {
+          var answer = item.answer.trim();
+          if (!answer) return;
+          var span = questionSpan(qi);
+          var sentences = splitSentences(answer);
+          var totalChars = Math.max(answer.length, 1);
+          var charPos = 0;
+          sentences.forEach(function (sentence) {
+            var pos = answer.indexOf(sentence, charPos);
+            if (pos < 0) pos = charPos;
+            charPos = pos + sentence.length;
+            var score = highlightScore(sentence);
+            if (score < 5 || sentence.length < 35) return;
+            var t = null, estimated = false;
+            if (span && span.end > span.start) {
+              t = span.start + (pos / totalChars) * (span.end - span.start);
+              estimated = pos > 0;
+            } else if (span) {
+              t = span.start;
+            }
+            highlights.push({
+              text: sentence, score: score, t: t, estimated: estimated,
+              questionIndex: qi, question: item.q
+            });
+          });
+        });
+        highlights.sort(function (a, b) { return b.score - a.score; });
+        var picked = [];
+        var perQuestion = {};
+        highlights.forEach(function (h) {
+          if (picked.length >= 8) return;
+          perQuestion[h.questionIndex] = (perQuestion[h.questionIndex] || 0) + 1;
+          if (perQuestion[h.questionIndex] > 2) return;
+          picked.push(h);
+        });
+        picked.sort(function (a, b) {
+          if (a.t == null && b.t == null) return b.score - a.score;
+          if (a.t == null) return 1;
+          if (b.t == null) return -1;
+          return a.t - b.t;
+        });
+        return picked;
+      }
+      function clipPlan(highlights) {
+        return highlights.slice(0, 5).map(function (h, i) {
+          var start = h.t == null ? null : Math.max(0, h.t - 2);
+          var end = start == null ? null : start + 45;
+          return {
+            n: i + 1, start: start, end: end, estimated: h.estimated,
+            hook: snippet(h.text, 90), question: h.question
+          };
+        });
+      }
+      /* Actual clip cutting: the planned segment is played from the
+         one full recording and re-recorded into its own short file,
+         on this device. It runs in real time (a 45-second clip takes
+         45 seconds) and the result downloads as soon as it's cut and
+         rides in the .zip package. */
+      var generatedClips = []; /* [{name, blob}] */
+      var clipCutting = false;
+      function makeClip(clip, btn) {
+        if (clipCutting) { toast("A clip is already being cut — let it finish first."); return; }
+        var sourceBlob = videoBlob || sessionBlob;
+        if (!sourceBlob || clip.start == null) {
+          toast("No full recording to cut from — the clip plan timestamps are in the content pack.");
+          return;
+        }
+        var isVideo = !!videoBlob;
+        var media = document.createElement(isVideo ? "video" : "audio");
+        media.playsInline = true;
+        media.preload = "auto";
+        media.src = URL.createObjectURL(sourceBlob);
+        var capture = media.captureStream || media.webkitCaptureStream;
+        if (!capture || typeof MediaRecorder === "undefined") {
+          toast("This browser can't cut clips — use the clip plan timestamps in your editor instead.");
+          URL.revokeObjectURL(media.src);
+          return;
+        }
+        clipCutting = true;
+        var originalLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = "Cutting clip… 0%";
+        var audioCtx = null;
+        function cleanup() {
+          clipCutting = false;
+          btn.disabled = false;
+          btn.textContent = originalLabel;
+          try { media.pause(); } catch (e) {}
+          URL.revokeObjectURL(media.src);
+          if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
+        }
+        media.addEventListener("loadedmetadata", function () {
+          var end = Math.min(clip.end, media.duration || clip.end);
+          var length = Math.max(1, end - clip.start);
+          media.currentTime = clip.start;
+          media.addEventListener("seeked", function onSeeked() {
+            media.removeEventListener("seeked", onSeeked);
+            var stream;
+            try {
+              stream = capture.call(media);
+              /* Route audio through WebAudio so the clip keeps its
+                 sound while the page itself stays silent. */
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) {
+                audioCtx = new AC();
+                var source = audioCtx.createMediaElementSource(media);
+                var dest = audioCtx.createMediaStreamDestination();
+                var mute = audioCtx.createGain();
+                mute.gain.value = 0;
+                source.connect(dest);
+                source.connect(mute);
+                mute.connect(audioCtx.destination);
+                var tracks = stream.getVideoTracks().concat(dest.stream.getAudioTracks());
+                stream = new MediaStream(tracks);
+              }
+            } catch (e) {
+              toast("Clip cutting isn't available in this browser — use the plan timestamps in your editor.");
+              cleanup();
+              return;
+            }
+            var mime = isVideo ? pickVideoMime() : "";
+            var recorder;
+            try {
+              recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+            } catch (e) {
+              try { recorder = new MediaRecorder(stream); }
+              catch (e2) { toast("Clip cutting isn't available in this browser."); cleanup(); return; }
+            }
+            var chunks = [];
+            recorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
+            recorder.onstop = function () {
+              var type = recorder.mimeType || (isVideo ? "video/webm" : "audio/webm");
+              var blob = new Blob(chunks, { type: type });
+              var ext = type.indexOf("mp4") > -1 ? "mp4" : type.indexOf("ogg") > -1 ? "ogg" : "webm";
+              var name = slugify(state.guest.name) + "-clip-" + clip.n + "." + ext;
+              generatedClips = generatedClips.filter(function (c) { return c.name !== name; });
+              generatedClips.push({ name: name, blob: blob });
+              download(name, blob);
+              toast("Clip " + clip.n + " cut and downloaded — it's also in the .zip package.");
+              cleanup();
+            };
+            var startedAt = Date.now();
+            var tick = setInterval(function () {
+              var pct = Math.min(100, Math.round(((Date.now() - startedAt) / 1000 / length) * 100));
+              btn.textContent = "Cutting clip… " + pct + "%";
+            }, 500);
+            function stopCut() {
+              clearInterval(tick);
+              if (recorder.state !== "inactive") { try { recorder.stop(); } catch (e) {} }
+            }
+            media.addEventListener("timeupdate", function () {
+              if (media.currentTime >= end) stopCut();
+            });
+            media.addEventListener("ended", stopCut);
+            setTimeout(stopCut, (length + 2) * 1000);
+            recorder.start(250);
+            var playPromise = media.play();
+            if (playPromise && playPromise.catch) playPromise.catch(function () {
+              toast("Couldn't play the recording to cut the clip.");
+              stopCut();
+            });
+          });
+        });
+        media.addEventListener("error", function () {
+          toast("Couldn't load the recording to cut the clip.");
+          cleanup();
+        });
+      }
+      function hashtagify(s) {
+        var clean = String(s || "").replace(/[^A-Za-z0-9 ]/g, " ").trim()
+          .split(/\s+/).map(function (w) {
+            return w ? w.charAt(0).toUpperCase() + w.slice(1) : "";
+          }).join("");
+        return clean ? "#" + clean : "";
+      }
+      function generateTitles(highlights) {
+        var name = state.guest.name || "Our Guest";
+        var cat = state.guest.category || "Guest";
+        var org = state.guest.org;
+        var titles = [];
+        titles.push(name + " on the Journey, the Work, and What's Next | DAOS Magazine");
+        if (highlights.length) {
+          titles.push("“" + snippet(highlights[0].text.replace(/[.!?]+$/, ""), 70) + "” — " + name + " | DAOS Interview");
+        }
+        titles.push("The " + name + " Interview: " + cat + (org ? " of " + org : "") + " Tells the Full Story");
+        titles.push(name + " Opens Up: The Hardest Moment, the Turning Point, and the Legacy");
+        titles.push("Inside the Mind of " + name + " — A DAOS Magazine Conversation");
+        if (highlights.length > 1) {
+          titles.push("“" + snippet(highlights[1].text.replace(/[.!?]+$/, ""), 70) + "” | " + name + " on DAOS");
+        }
+        return titles.join("\n");
+      }
+      function generateCaptions(highlights) {
+        var name = state.guest.name || "our guest";
+        var cat = state.guest.category || "";
+        var org = state.guest.org;
+        var quote = highlights.length ? highlights[0].text : "";
+        var tags = ["#DAOSMagazine", "#DeadlyArtOfSurvival", hashtagify(name),
+          hashtagify(cat), hashtagify(org), "#Interview", "#OralHistory"]
+          .filter(Boolean).join(" ");
+        var lines = [];
+        lines.push("INSTAGRAM");
+        lines.push("“" + (quote || "In their own words.") + "”");
+        lines.push("");
+        lines.push(name + (cat ? " — " + cat : "") + (org ? ", " + org : "") +
+          " — sat down with DAOS Magazine for a conversation about the journey, the hardest moments, and what's next.");
+        lines.push("Full interview on daosmedia.com and in DAOS Magazine. Link in bio.");
+        lines.push(tags);
+        lines.push("");
+        lines.push("TIKTOK / REELS / SHORTS");
+        lines.push((quote ? snippet(quote, 110) : name + " tells the story nobody's heard.") +
+          " — " + name + " on DAOS Magazine. Full interview linked. " + tags);
+        lines.push("");
+        lines.push("YOUTUBE DESCRIPTION");
+        lines.push(name + (cat ? " (" + cat + (org ? ", " + org : "") + ")" : "") +
+          " sits down with DAOS Magazine for a full conversation — the origin story, the turning points, and the road ahead, in their own words.");
+        if (chapters.length) {
+          lines.push("");
+          lines.push("Chapters:");
+          chapters.forEach(function (ch) {
+            lines.push(fmtChapter(ch.t) + " " + ch.label.replace(/^Question \d+:\s*/, ""));
+          });
+        }
+        lines.push("");
+        lines.push("DAOS Magazine — connecting communities through the martial arts and the culture around them.");
+        lines.push("Apply to be featured: https://deadlyartofsurvival.com/pages/apply-to-be-in-our-magazine");
+        lines.push(tags);
+        return lines.join("\n");
+      }
+      function seekPlayback(t) {
+        if (t == null) return;
+        var target = (videoBlob && $("videoPlayback").src) ? $("videoPlayback")
+          : (sessionBlob && $("sessionPlayback").src) ? $("sessionPlayback") : null;
+        if (!target) { toast("No full recording to seek in — the timestamp is in the content pack."); return; }
+        target.currentTime = Math.max(0, t);
+        var p = target.play();
+        if (p && p.catch) p.catch(function () {});
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      function renderContent() {
+        var list = $("highlightList");
+        if (!list) return;
+        var highlights = buildHighlights();
+        var clips = clipPlan(highlights);
+        list.innerHTML = "";
+        if (!highlights.length) {
+          list.innerHTML = '<li><span class="m-sub">No highlights yet — they are scored from the answers, so a finished interview fills this in.</span></li>';
+        }
+        highlights.forEach(function (h) {
+          var li = document.createElement("li");
+          var time = h.t == null ? "—" : (h.estimated ? "≈" : "") + fmtChapter(h.t);
+          li.innerHTML =
+            '<span class="hl-time">' + esc(time) + "</span> " +
+            '<span class="m-main">“' + esc(snippet(h.text, 180)) + "”</span>" +
+            '<span class="m-sub" style="display:block;">Q' + (h.questionIndex + 1) + ": " + esc(snippet(h.question, 90)) + "</span>";
+          if (h.t != null && (videoBlob || sessionBlob)) {
+            var b = document.createElement("button");
+            b.className = "btn small";
+            b.type = "button";
+            b.textContent = "Play from here";
+            b.style.marginTop = "8px";
+            b.addEventListener("click", function () { seekPlayback(h.t); });
+            li.appendChild(b);
+          }
+          list.appendChild(li);
+        });
+        if (clips.length) {
+          var head = document.createElement("li");
+          head.innerHTML = '<span class="m-main">Short-form clip plan</span>' +
+            '<span class="m-sub" style="display:block;">Cut these from the one full recording — vertical 9:16 for Reels, TikTok, and Shorts.</span>';
+          list.appendChild(head);
+          clips.forEach(function (clip) {
+            var li = document.createElement("li");
+            var range = clip.start == null ? "timestamp in transcript"
+              : (clip.estimated ? "≈" : "") + fmtChapter(clip.start) + "–" + fmtChapter(clip.end);
+            li.innerHTML =
+              '<span class="tag red">Clip ' + clip.n + '</span><span class="hl-time">' + esc(range) + "</span> " +
+              '<span class="m-main">' + esc(clip.hook) + "</span>";
+            if (clip.start != null && (videoBlob || sessionBlob)) {
+              var cutBtn = document.createElement("button");
+              cutBtn.className = "btn small primary";
+              cutBtn.type = "button";
+              cutBtn.textContent = videoBlob ? "Make this clip (video)" : "Make this clip (audio)";
+              cutBtn.style.marginTop = "8px";
+              cutBtn.addEventListener("click", function () { makeClip(clip, cutBtn); });
+              li.appendChild(document.createElement("br"));
+              li.appendChild(cutBtn);
+              var note = document.createElement("span");
+              note.className = "m-sub";
+              note.style.display = "block";
+              note.textContent = "Cut on this device from the full recording, in real time — downloads when ready.";
+              li.appendChild(note);
+            }
+            list.appendChild(li);
+          });
+        }
+        if (!$("contentTitles").value.trim()) $("contentTitles").value = generateTitles(highlights);
+        if (!$("contentCaptions").value.trim()) $("contentCaptions").value = generateCaptions(highlights);
+        renderTranscriptSearch();
+      }
+      function renderTranscriptSearch() {
+        var box = $("transcriptSearch"), out = $("transcriptResults");
+        if (!box || !out) return;
+        var query = box.value.trim().toLowerCase();
+        out.innerHTML = "";
+        var hits = [];
+        state.questions.forEach(function (item, qi) {
+          if (!item.answer.trim()) return;
+          splitSentences(item.answer).forEach(function (sentence) {
+            if (!query || sentence.toLowerCase().indexOf(query) > -1) {
+              hits.push({ sentence: sentence, qi: qi, question: item.q });
+            }
+          });
+        });
+        if (!hits.length) {
+          out.innerHTML = '<li><span class="m-sub">' +
+            (query ? "Nothing in the transcript matches “" + esc(box.value.trim()) + "”."
+                   : "The searchable transcript appears here once answers are recorded.") +
+            "</span></li>";
+          return;
+        }
+        hits.slice(0, 40).forEach(function (hit) {
+          var span = questionSpan(hit.qi);
+          var li = document.createElement("li");
+          li.className = "search-hit";
+          var text = esc(hit.sentence);
+          if (query) {
+            var idx = hit.sentence.toLowerCase().indexOf(query);
+            text = esc(hit.sentence.slice(0, idx)) + "<mark>" +
+              esc(hit.sentence.slice(idx, idx + query.length)) + "</mark>" +
+              esc(hit.sentence.slice(idx + query.length));
+          }
+          li.innerHTML =
+            (span ? '<span class="hl-time">' + fmtChapter(span.start) + "</span> " : "") +
+            '<span class="m-main">' + text + "</span>" +
+            '<span class="m-sub" style="display:block;">Q' + (hit.qi + 1) + ": " + esc(snippet(hit.question, 90)) +
+            (span && (videoBlob || sessionBlob) ? " · tap to play from this question" : "") + "</span>";
+          if (span) li.addEventListener("click", function () { seekPlayback(span.start); });
+          out.appendChild(li);
+        });
+        if (hits.length > 40) {
+          var more = document.createElement("li");
+          more.innerHTML = '<span class="m-sub">Showing 40 of ' + hits.length + " matches — keep typing to narrow it down.</span>";
+          out.appendChild(more);
+        }
+      }
+      function srtTime(sec) {
+        sec = Math.max(0, sec);
+        var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60),
+          s = Math.floor(sec % 60), ms = Math.round((sec - Math.floor(sec)) * 1000);
+        function pad(n, w) { return String(n).padStart(w, "0"); }
+        return pad(h, 2) + ":" + pad(m, 2) + ":" + pad(s, 2) + "," + pad(ms, 3);
+      }
+      function captionsSrt() {
+        /* Sentences laid across each question's chapter span; answers
+           without a chapter mark fall back to a reading-speed clock. */
+        var cues = [];
+        var clock = 0;
+        state.questions.forEach(function (item, qi) {
+          var sentences = splitSentences(item.answer);
+          if (!sentences.length) return;
+          var span = questionSpan(qi);
+          var start = span ? span.start : clock;
+          var totalChars = Math.max(item.answer.length, 1);
+          var spanLen = span && span.end > span.start ? span.end - span.start
+            : Math.max(4, item.answer.length / 14);
+          var pos = 0;
+          sentences.forEach(function (sentence) {
+            var at = item.answer.indexOf(sentence, pos);
+            if (at < 0) at = pos;
+            pos = at + sentence.length;
+            var cueStart = start + (at / totalChars) * spanLen;
+            var cueEnd = cueStart + Math.max(1.2, (sentence.length / totalChars) * spanLen);
+            cues.push({ start: cueStart, end: cueEnd, text: sentence });
+          });
+          clock = start + spanLen;
+        });
+        cues.sort(function (a, b) { return a.start - b.start; });
+        return cues.map(function (cue, i) {
+          return (i + 1) + "\n" + srtTime(cue.start) + " --> " + srtTime(cue.end) + "\n" + cue.text + "\n";
+        }).join("\n");
+      }
+      function contentPackText() {
+        var highlights = buildHighlights();
+        var clips = clipPlan(highlights);
+        var lines = [];
+        lines.push("DAOS MAGAZINE — INTERVIEW CONTENT PACK");
+        lines.push("Guest: " + state.guest.name);
+        if (state.guest.category) lines.push("Guest type: " + state.guest.category);
+        if (state.guest.org) lines.push("Company / Org: " + state.guest.org);
+        lines.push("Date: " + todayStr());
+        if (videoBlob) lines.push("Full interview video (one file): " + videoFilename() + " — " + fmtTime(videoDuration));
+        if (sessionBlob) lines.push("Full interview audio (one file): " + fmtTime(sessionDuration));
+        lines.push("Timestamps marked ≈ are estimated from the transcript's position in the recording.");
+        lines.push("========================================");
+        lines.push("");
+        lines.push("TIMESTAMPED HIGHLIGHTS");
+        if (highlights.length) highlights.forEach(function (h) {
+          lines.push((h.t == null ? "—" : (h.estimated ? "≈" : "") + fmtChapter(h.t)) +
+            "  “" + h.text + "”  (Q" + (h.questionIndex + 1) + ")");
+        });
+        else lines.push("(none scored yet)");
+        lines.push("");
+        lines.push("SHORT-FORM CLIP PLAN (vertical 9:16 — Reels / TikTok / Shorts)");
+        if (clips.length) clips.forEach(function (clip) {
+          lines.push("Clip " + clip.n + ": " +
+            (clip.start == null ? "(find in transcript)" :
+              (clip.estimated ? "≈" : "") + fmtChapter(clip.start) + "–" + fmtChapter(clip.end)) +
+            "  Hook: " + clip.hook);
+        });
+        else lines.push("(none yet)");
+        lines.push("");
+        lines.push("SUGGESTED YOUTUBE TITLES");
+        lines.push($("contentTitles").value.trim() || generateTitles(highlights));
+        lines.push("");
+        lines.push("CAPTIONS & DESCRIPTIONS");
+        lines.push($("contentCaptions").value.trim() || generateCaptions(highlights));
+        if (chapters.length) {
+          lines.push("");
+          lines.push("CHAPTERS (paste into the YouTube description)");
+          chapters.forEach(function (ch) { lines.push(fmtChapter(ch.t) + " " + ch.label); });
+        }
+        lines.push("");
+        lines.push("SEARCHABLE TRANSCRIPT");
+        lines.push(transcriptText());
+        return lines.join("\n");
+      }
+
+      /* ================= Oral-history archive =================
+         Interviews link to people, events, locations, organizations,
+         and milestones — typed in Archive links, plus the guest,
+         their organization, and years picked up from the answers.
+         The archive index and search run across every saved
+         interview, so a name or place traces across decades. */
+      function splitLinks(text) {
+        return String(text || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      }
+      function entryEntities(entry) {
+        var groups = { people: [], events: [], locations: [], orgs: [], milestones: [] };
+        var seen = {};
+        function push(group, val) {
+          val = String(val || "").trim();
+          var key = group + ":" + val.toLowerCase();
+          if (!val || seen[key]) return;
+          seen[key] = true;
+          groups[group].push(val);
+        }
+        var links = entry.links || blankLinks();
+        splitLinks(links.people).forEach(function (v) { push("people", v); });
+        splitLinks(links.events).forEach(function (v) { push("events", v); });
+        splitLinks(links.locations).forEach(function (v) { push("locations", v); });
+        splitLinks(links.orgs).forEach(function (v) { push("orgs", v); });
+        splitLinks(links.milestones).forEach(function (v) { push("milestones", v); });
+        if (entry.guest && entry.guest.name) push("people", entry.guest.name);
+        if (entry.guest && entry.guest.org) push("orgs", entry.guest.org);
+        (entry.questions || []).forEach(function (q) {
+          extractEntities(q.answer || "").years.forEach(function (y) { push("milestones", y); });
+        });
+        var intel = entry.intel || blankIntel();
+        parseTimeline(intel.timeline).forEach(function (t) {
+          if (t.year) push("milestones", t.year);
+        });
+        return groups;
+      }
+      var ARCHIVE_GROUPS = [
+        ["people", "People"], ["events", "Events"], ["locations", "Locations"],
+        ["orgs", "Organizations"], ["milestones", "Milestones & years"]
+      ];
+      function archiveIndex() {
+        var index = {}; /* "group:value" -> {group, value, entries:[ids]} */
+        savedInterviews.forEach(function (entry) {
+          var groups = entryEntities(entry);
+          ARCHIVE_GROUPS.forEach(function (g) {
+            groups[g[0]].forEach(function (value) {
+              var key = g[0] + ":" + value.toLowerCase();
+              if (!index[key]) index[key] = { group: g[0], value: value, entryIds: [] };
+              if (index[key].entryIds.indexOf(entry.id) === -1) index[key].entryIds.push(entry.id);
+            });
+          });
+        });
+        return index;
+      }
+      function entryMatchesQuery(entry, query) {
+        if (!query) return true;
+        var hay = [entry.guest.name, entry.guest.org, entry.guest.category];
+        var groups = entryEntities(entry);
+        ARCHIVE_GROUPS.forEach(function (g) { hay = hay.concat(groups[g[0]]); });
+        (entry.questions || []).forEach(function (q) { hay.push(q.q, q.answer); });
+        var intel = entry.intel || blankIntel();
+        hay.push(intel.bio, intel.timeline, intel.outline);
+        return hay.join("\n").toLowerCase().indexOf(query) > -1;
+      }
+      function renderArchive() {
+        var results = $("archiveResults"), indexBox = $("archiveIndex");
+        if (!results || !indexBox) return;
+        var query = ($("archiveSearch").value || "").trim().toLowerCase();
+        results.innerHTML = "";
+        indexBox.innerHTML = "";
+        if (!savedInterviews.length) {
+          results.innerHTML = '<p class="voice-hint">The archive builds itself as interviews are saved — each one links to its people, events, locations, organizations, and milestones here.</p>';
+          return;
+        }
+        var matches = savedInterviews.filter(function (entry) {
+          return entryMatchesQuery(entry, query);
+        }).sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+        if (query) {
+          var head = document.createElement("p");
+          head.className = "voice-hint";
+          head.textContent = matches.length
+            ? matches.length + (matches.length === 1 ? " interview matches" : " interviews match") + " “" + $("archiveSearch").value.trim() + "”."
+            : "No interview in the archive matches “" + $("archiveSearch").value.trim() + "” yet.";
+          results.appendChild(head);
+          var ul = document.createElement("ul");
+          ul.className = "mini-list";
+          matches.forEach(function (entry) {
+            var groups = entryEntities(entry);
+            var tags = [].concat(groups.people, groups.locations, groups.orgs, groups.milestones)
+              .slice(0, 6).join(" · ");
+            var li = document.createElement("li");
+            li.innerHTML =
+              '<span class="tag' + (entry.mode === "audio" ? "" : " red") + '">' +
+              (entry.mode === "audio" ? "Audio" : "Video") + "</span>" +
+              '<span class="m-main">' + esc(entry.guest.name) + "</span>" +
+              '<span class="m-sub" style="display:block;">' +
+              esc([entry.guest.category, entry.guest.org, tags].filter(Boolean).join(" · ")) + "</span>";
+            var b = document.createElement("button");
+            b.className = "btn small";
+            b.type = "button";
+            b.textContent = "Open interview";
+            b.style.marginTop = "8px";
+            b.addEventListener("click", function () { openSaved(entry, false); });
+            li.appendChild(b);
+            ul.appendChild(li);
+          });
+          results.appendChild(ul);
+        }
+        var index = archiveIndex();
+        ARCHIVE_GROUPS.forEach(function (g) {
+          var items = Object.keys(index).map(function (k) { return index[k]; })
+            .filter(function (item) { return item.group === g[0]; })
+            .sort(function (a, b) {
+              return b.entryIds.length - a.entryIds.length || a.value.localeCompare(b.value);
+            });
+          if (!items.length) return;
+          var div = document.createElement("div");
+          div.className = "archive-group";
+          div.innerHTML = "<h3>" + g[1] + "</h3>";
+          var row = document.createElement("div");
+          row.className = "chip-row";
+          items.slice(0, 24).forEach(function (item) {
+            var chip = document.createElement("button");
+            chip.className = "chip";
+            chip.type = "button";
+            chip.innerHTML = esc(item.value) +
+              (item.entryIds.length > 1 ? " <small>×" + item.entryIds.length + " interviews</small>" : "");
+            chip.addEventListener("click", function () {
+              $("archiveSearch").value = item.value;
+              renderArchive();
+              $("archiveCard").scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            row.appendChild(chip);
+          });
+          div.appendChild(row);
+          indexBox.appendChild(div);
+        });
+      }
+      function renderConnections() {
+        var box = $("archiveConnections");
+        if (!box) return;
+        var current = null;
+        savedInterviews.forEach(function (e) { if (e.id === state.savedId) current = e; });
+        if (!current) {
+          box.innerHTML = '<p class="voice-hint">Connections appear once this interview is saved and another interview shares a person, place, or organization with it.</p>';
+          return;
+        }
+        var mine = entryEntities(current);
+        var myKeys = {};
+        ARCHIVE_GROUPS.forEach(function (g) {
+          mine[g[0]].forEach(function (v) { myKeys[g[0] + ":" + v.toLowerCase()] = v; });
+        });
+        var connections = [];
+        savedInterviews.forEach(function (entry) {
+          if (entry.id === current.id) return;
+          var theirs = entryEntities(entry);
+          var shared = [];
+          ARCHIVE_GROUPS.forEach(function (g) {
+            theirs[g[0]].forEach(function (v) {
+              if (myKeys[g[0] + ":" + v.toLowerCase()]) shared.push(v);
+            });
+          });
+          if (shared.length) connections.push({ entry: entry, shared: shared });
+        });
+        if (!connections.length) {
+          box.innerHTML = '<p class="voice-hint">No connections yet — as more interviews are saved, shared people, places, and organizations link them here.</p>';
+          return;
+        }
+        box.innerHTML = "";
+        var ul = document.createElement("ul");
+        ul.className = "mini-list";
+        connections.forEach(function (conn) {
+          var li = document.createElement("li");
+          li.innerHTML =
+            '<span class="m-main">' + esc(conn.entry.guest.name) + "</span>" +
+            '<span class="m-sub" style="display:block;">Connected through ' +
+            esc(conn.shared.join(", ")) + "</span>";
+          var b = document.createElement("button");
+          b.className = "btn small";
+          b.type = "button";
+          b.textContent = "Open";
+          b.style.marginTop = "8px";
+          b.addEventListener("click", function () { openSaved(conn.entry, false); });
+          li.appendChild(b);
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+      }
+      function archiveLinksText() {
+        var entry = {
+          guest: state.guest, questions: state.questions,
+          intel: state.intel, links: state.links
+        };
+        var groups = entryEntities(entry);
+        var lines = [];
+        lines.push("DAOS MAGAZINE — ORAL-HISTORY ARCHIVE RECORD");
+        lines.push("Guest: " + state.guest.name);
+        if (state.guest.category) lines.push("Guest type: " + state.guest.category);
+        if (state.guest.org) lines.push("Company / Org: " + state.guest.org);
+        lines.push("Interview date: " + todayStr());
+        lines.push("========================================");
+        ARCHIVE_GROUPS.forEach(function (g) {
+          lines.push("");
+          lines.push(g[1].toUpperCase());
+          if (groups[g[0]].length) groups[g[0]].forEach(function (v) { lines.push("- " + v); });
+          else lines.push("(none linked)");
+        });
+        return lines.join("\n");
+      }
+
+      /* Archive backup: the living archive's cross-session memory.
+         Every interview's text, archive links, intelligence, rights,
+         chapters, and article travel in one JSON file; importing it
+         rebuilds the archive (recordings and photos stay in each
+         interview's .zip package). */
+      function archiveBackupText() {
+        var data = {
+          app: "Interviewr",
+          kind: "oral-history-archive-backup",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          interviews: savedInterviews.map(function (entry) {
+            return {
+              id: entry.id, createdAt: entry.createdAt, updatedAt: entry.updatedAt,
+              status: entry.status, mode: entry.mode, guest: entry.guest,
+              questions: entry.questions.map(function (q) {
+                return { q: q.q, answer: q.answer, skipped: q.skipped, duration: q.duration, followUp: !!q.followUp };
+              }),
+              chapters: entry.chapters, article: entry.article,
+              intel: entry.intel || blankIntel(), rights: entry.rights || blankRights(),
+              links: entry.links || blankLinks(), content: entry.content || { titles: "", captions: "" },
+              sessionDuration: entry.sessionDuration || 0, videoDuration: entry.videoDuration || 0,
+              videoFormat: entry.videoFormat, camera: entry.camera
+            };
+          })
+        };
+        return JSON.stringify(data, null, 2);
+      }
+      function importArchiveBackup(text) {
+        var data;
+        try { data = JSON.parse(text); } catch (e) { return -1; }
+        if (!data || !Array.isArray(data.interviews)) return -1;
+        var added = 0;
+        data.interviews.forEach(function (item) {
+          if (!item || !item.guest || !item.guest.name || !Array.isArray(item.questions)) return;
+          var exists = savedInterviews.some(function (e) { return e.id === item.id; });
+          if (exists) return;
+          savedInterviews.push({
+            id: item.id || ("iv-imported-" + Date.now() + "-" + (savedSeq++)),
+            createdAt: item.createdAt || Date.now(),
+            updatedAt: item.updatedAt || Date.now(),
+            status: item.status === "finished" ? "finished" : "in-progress",
+            downloaded: true,
+            imported: true,
+            mode: item.mode === "audio" ? "audio" : "video",
+            guest: { name: item.guest.name, org: item.guest.org || "", category: item.guest.category || "" },
+            questions: item.questions.map(function (q) {
+              return {
+                q: q.q || "", answer: q.answer || "", skipped: !!q.skipped,
+                audioBlob: null, duration: q.duration || 0, followUp: !!q.followUp
+              };
+            }),
+            intel: item.intel || blankIntel(),
+            rights: item.rights || blankRights(),
+            links: item.links || blankLinks(),
+            content: item.content || { titles: "", captions: "" },
+            sessionBlob: null, sessionDuration: item.sessionDuration || 0,
+            videoBlob: null, videoDuration: item.videoDuration || 0,
+            videoFormat: item.videoFormat || "vertical", camera: item.camera || "user",
+            chapters: Array.isArray(item.chapters) ? item.chapters : [],
+            article: item.article || { headline: "", dek: "", intro: "", outro: "" },
+            photos: []
+          });
+          added++;
+        });
+        renderSavedList();
+        return added;
+      }
+
+      /* ================= Workspace bindings ================= */
+      [["intelBio", "bio"], ["intelTimeline", "timeline"],
+       ["intelSources", "sources"], ["intelOutline", "outline"]].forEach(function (pair) {
+        $(pair[0]).addEventListener("input", function () {
+          state.intel[pair[1]] = this.value;
+          if (pair[1] === "sources") renderIntel();
+          syncSaved();
+        });
+      });
+      $("addClaimBtn").addEventListener("click", function () {
+        if (addClaim($("claimInput").value)) {
+          $("claimInput").value = "";
+          renderIntel();
+          syncSaved();
+          toast("Claim flagged — mark it verified once you have a source.");
+        }
+      });
+      $("claimInput").addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); $("addClaimBtn").click(); }
+      });
+      $("scanClaimsBtn").addEventListener("click", function () { scanClaims(false); });
+      $("outlineFromTimelineBtn").addEventListener("click", function () {
+        var timeline = parseTimeline(state.intel.timeline);
+        if (!timeline.length) {
+          toast("Add timeline entries first — one per line, like “1998 — Opened the first school”.");
+          return;
+        }
+        var added = 0;
+        timeline.forEach(function (t) {
+          var q = t.year
+            ? "Take us back to " + t.year + " — " + t.event.replace(/[.!?]+$/, "") +
+              ". What was happening in your life then, and what did that moment change?"
+            : "Tell us about " + t.event.replace(/[.!?]+$/, "") + " — what led to it, and what came after?";
+          var exists = state.questions.some(function (x) {
+            return x.q.toLowerCase() === q.toLowerCase();
+          });
+          if (!exists) {
+            var item = blankQ();
+            item.q = q;
+            state.questions.push(item);
+            added++;
+          }
+        });
+        renderEditor();
+        validateSetup();
+        syncSaved();
+        var qe = $("questionsEditor");
+        if (qe) qe.open = true;
+        toast(added
+          ? added + (added === 1 ? " timeline question" : " timeline questions") + " added to the question list below."
+          : "Those timeline questions are already in the list.");
+      });
+      [["rightsConsent", "consent"], ["rightsRelease", "release"],
+       ["rightsSignedBy", "signedBy"], ["rightsSignedDate", "signedDate"],
+       ["rightsEmbargo", "embargo"], ["rightsLicense", "license"],
+       ["rightsRestrictions", "restrictions"], ["rightsCorrections", "corrections"]]
+      .forEach(function (pair) {
+        $(pair[0]).addEventListener("input", function () {
+          state.rights[pair[1]] = this.value;
+          renderRights();
+          syncSaved();
+        });
+        $(pair[0]).addEventListener("change", function () {
+          state.rights[pair[1]] = this.value;
+          renderRights();
+          syncSaved();
+        });
+      });
+      document.querySelectorAll("#rightsUses .toggle").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var use = btn.getAttribute("data-use");
+          state.rights.uses[use] = !state.rights.uses[use];
+          btn.classList.toggle("on", state.rights.uses[use]);
+          btn.setAttribute("aria-pressed", state.rights.uses[use] ? "true" : "false");
+          renderRights();
+          syncSaved();
+        });
+      });
+      function downloadRelease() {
+        download(slugify(state.guest.name || $("guestName").value.trim()) + "-rights-release.txt",
+          new Blob([releaseText()], { type: "text/plain" }));
+      }
+      $("dlReleaseBtn").addEventListener("click", downloadRelease);
+      $("dlReleaseBtn2").addEventListener("click", downloadRelease);
+      $("editRightsBtn").addEventListener("click", function () {
+        show("setup");
+        setTimeout(function () {
+          var rc = $("rightsCard");
+          if (rc) { rc.open = true; rc.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        }, 80);
+      });
+      [["linkPeople", "people"], ["linkEvents", "events"], ["linkLocations", "locations"],
+       ["linkOrgs", "orgs"], ["linkMilestones", "milestones"]].forEach(function (pair) {
+        $(pair[0]).addEventListener("input", function () {
+          state.links[pair[1]] = this.value;
+          syncSaved();
+          renderConnections();
+        });
+      });
+      $("archiveSearch").addEventListener("input", renderArchive);
+      $("dlArchiveBtn").addEventListener("click", function () {
+        if (!savedInterviews.length) {
+          toast("No interviews in the archive yet — the backup builds as interviews are saved.");
+          return;
+        }
+        download("interviewr-archive-backup.json",
+          new Blob([archiveBackupText()], { type: "application/json" }));
+        toast("Archive backup downloaded — import it anytime to rebuild the archive.");
+      });
+      $("importArchiveBtn").addEventListener("click", function () { $("importArchiveInput").click(); });
+      $("importArchiveInput").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var added = importArchiveBackup(String(reader.result || ""));
+          if (added < 0) toast("That file isn't an Interviewr archive backup.");
+          else if (!added) toast("Nothing new to import — those interviews are already in the archive.");
+          else toast(added + (added === 1 ? " interview" : " interviews") + " restored into the archive.");
+        };
+        reader.onerror = function () { toast("Couldn't read that backup file."); };
+        reader.readAsText(file);
+      });
+      $("transcriptSearch").addEventListener("input", renderTranscriptSearch);
+      $("contentTitles").addEventListener("input", function () {
+        state.content.titles = this.value;
+        syncSaved();
+      });
+      $("contentCaptions").addEventListener("input", function () {
+        state.content.captions = this.value;
+        syncSaved();
+      });
+      $("regenContentBtn").addEventListener("click", function () {
+        var highlights = buildHighlights();
+        $("contentTitles").value = generateTitles(highlights);
+        $("contentCaptions").value = generateCaptions(highlights);
+        state.content.titles = $("contentTitles").value;
+        state.content.captions = $("contentCaptions").value;
+        renderContent();
+        syncSaved();
+        toast("Titles and captions regenerated from the highlights.");
+      });
+      $("copyCaptionsBtn").addEventListener("click", function () {
+        var text = $("contentCaptions").value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { toast("Captions copied — paste them into the post."); },
+            function () { fallbackCopy(text); });
+        } else fallbackCopy(text);
+      });
+      $("dlContentBtn").addEventListener("click", function () {
+        download(slugify(state.guest.name) + "-content-pack.txt",
+          new Blob([contentPackText()], { type: "text/plain" }));
+      });
+      $("dlSrtBtn").addEventListener("click", function () {
+        var srt = captionsSrt();
+        if (!srt.trim()) { toast("No transcript yet — captions build from the answers."); return; }
+        download(slugify(state.guest.name) + "-captions.srt",
+          new Blob([srt], { type: "text/plain" }));
       });
 
       /* ================= View switching ================= */
@@ -1244,14 +3233,22 @@
       steps[2].addEventListener("click", function () { if (state.started) finishInterview(false); });
 
       /* ================= Interview ================= */
-      var answerRecorder = null, chunks = [], recItem = null, recAnswerText = "";
+      var answerRecorder = null, chunks = [], recItem = null, recAnswerText = "", answerTrack = null;
       var recStart = 0, recTick = null, recognition = null, recognizing = false;
       var baseTranscript = "";
-      var micStream = null;
-      var sessionRecorder = null, sessionChunks = [], sessionBlob = null, sessionUrl = null;
+      var micStream = null;          /* raw microphone stream */
+      var micCtx = null, micSource = null, micBoost = null, micAnalyser = null;
+      var micProcessed = null;       /* boosted stream every recorder records */
+      var micSuspended = false;      /* raw mic stopped while the AI voice speaks */
+      var micResumeTimer = null, micMeterTimer = null, micOpening = null;
+      var micPeakSinceRec = 0, micQuietWarned = false, micGainTarget = 2.4;
+      var micNodes = null;           /* every chain node retained — unreferenced nodes can be collected mid-recording, silencing the audio */
+      var micMutedSince = 0, lastMicRecovery = 0, micEverLive = false;
+      var recordersPausedForSpeech = false;
+      var sessionRecorder = null, sessionChunks = [], sessionBlob = null, sessionUrl = null, sessionTrack = null;
       var sessionDuration = 0, sessionAccum = 0, sessionSegStart = 0, sessionTick = null, sessionStopCb = null;
       var cameraStream = null;
-      var videoRecorder = null, videoChunks = [], videoBlob = null, videoUrl = null;
+      var videoRecorder = null, videoChunks = [], videoBlob = null, videoUrl = null, videoTrack = null;
       var videoDuration = 0, videoAccum = 0, videoSegStart = 0, videoStopCb = null;
       var chapters = [], chapteredQuestions = {};
       var conversationPaused = false;
@@ -1263,6 +3260,7 @@
       }
 
       $("startBtn").addEventListener("click", function () {
+        primeMicChain();
         var guestName = $("guestName").value.trim();
         /* A fresh interview (first one, a new guest, or after finishing
            the last) starts clean — the previous interview is already in
@@ -1277,16 +3275,45 @@
         }
       });
 
+      function clearWorkspace() {
+        state.intel = blankIntel();
+        state.rights = blankRights();
+        state.links = blankLinks();
+        state.content = { titles: "", captions: "" };
+        generatedClips = [];
+        $("contentTitles").value = "";
+        $("contentCaptions").value = "";
+        $("transcriptSearch").value = "";
+        syncIntelForm();
+        syncRightsForm();
+        syncLinksForm();
+        renderRights();
+      }
       function beginInterview(fresh) {
         var qsel = $("qset");
+        var newGuestName = $("guestName").value.trim();
+        /* Research and rights entered in setup belong to the guest
+           about to be interviewed — keep them on a first start, but
+           never carry one guest's workspace into another guest's
+           interview. */
+        var switchingGuest = fresh && state.started && newGuestName !== state.guest.name;
         if (fresh) resetCurrentInterview();
+        if (switchingGuest) clearWorkspace();
         state.guest = {
-          name: $("guestName").value.trim(),
+          name: newGuestName,
           org: $("guestOrg").value.trim(),
           category: qsel.value === "blank" ? "" : qsel.options[qsel.selectedIndex].text
         };
         state.questions = state.questions.filter(function (x) { return x.q.trim().length > 0; });
         if (!state.questions.length) return;
+        /* Recorded consent first: the guest states their name and
+           agreement on the recording itself, before question one. */
+        if (fresh && settings.recordConsent &&
+            !/agree to be recorded/i.test(state.questions[0].q)) {
+          var consentQ = blankQ();
+          consentQ.q = "Before we begin, please state your full name, and confirm that you agree to be recorded and interviewed for DAOS Magazine, and that DAOS may publish this interview in the magazine, online, and on social media.";
+          state.questions.unshift(consentQ);
+        }
         state.started = true;
         state.finished = false;
         state.mode = settings.mode;
@@ -1307,6 +3334,7 @@
         /* Camera and mic roll before the welcome, so the one video file
            (and the conversation audio) contain the interview from its
            very first second. */
+        primeMicChain();
         setConvStatus(settings.videoRec ? "Getting the camera and microphone ready…" : "Getting the microphone ready…", "ready");
         Promise.all([startSessionRecording(), startVideoRecording()]).then(function () {
           if (!state.started || views.interview.classList.contains("hidden")) return;
@@ -1349,11 +3377,12 @@
             ? "The AI voice asks the question, then recording starts on its own. Tap Done when the answer is finished — or type it below."
             : "Tap record, let the guest answer, then tap Done. Or type the answer below.";
         var pb = $("playback");
-        if (item.audioUrl) { pb.src = item.audioUrl; pb.classList.remove("hidden"); }
+        if (item.audioUrl) { pb.src = item.audioUrl; pb.volume = 1; pb.classList.remove("hidden"); }
         else { pb.removeAttribute("src"); pb.classList.add("hidden"); }
         $("nextBtn").textContent = i === total - 1 ? "Done — finish interview" : "Done — next question";
         $("prevBtn").disabled = i === 0;
         renderSideList();
+        renderProducer();
         if (opts.ask !== false) askQuestion(i);
         else if (!conversationPaused) setConvStatus("Ready when you are.", "ready");
       }
@@ -1366,7 +3395,7 @@
           li.className = (i === state.current ? "current " : "") +
             (item.answer.trim() ? "answered" : item.skipped ? "skipped" : "");
           li.innerHTML = '<span class="st">' + (item.answer.trim() || item.skipped ? "✓" : "") + '</span>' +
-            '<span class="qt">' + esc(item.q) +
+            '<span class="qt">' + (item.followUp ? '<span class="tag red">Follow-up</span>' : "") + esc(item.q) +
             (item.duration ? '<span class="dur">Audio · ' + fmtTime(item.duration) + '</span>' : "") + '</span>';
           li.addEventListener("click", function () { saveCurrent(false); loadQuestion(i); });
           ul.appendChild(li);
@@ -1383,6 +3412,7 @@
       }
 
       $("answerText").addEventListener("input", function () {
+        renderProducerSoon();
         if (!state.recording && state.questions[state.current]) {
           state.questions[state.current].answer = this.value;
           renderSideList();
@@ -1474,12 +3504,16 @@
         speaking = true;
         clearSpeakTimers();
         window.speechSynthesis.cancel();
+        /* Mic off while the AI speaks = full speaker volume (see the
+           microphone notes). It reopens for the answer. */
+        suspendMicForSpeech();
         var chunks = speechChunks(text);
         var idx = 0;
         function finishAll() {
           if (token !== speakToken) return;
           speaking = false;
           clearSpeakTimers();
+          resumeMicAfterSpeech();
           if (done) done();
         }
         function speakNext() {
@@ -1526,6 +3560,7 @@
         speaking = false;
         clearSpeakTimers();
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        resumeMicAfterSpeech();
       }
       function isFresh(item) { return !item.audioBlob && !item.answer.trim(); }
       function afterQuestion(item) {
@@ -1569,6 +3604,7 @@
         conversationPaused = true;
         cancelSpeech();
         stopRecording();
+        suspendMicForSpeech(true); /* paused means the mic is really off */
         if (sessionRecorder && sessionRecorder.state === "recording") {
           sessionAccum += (Date.now() - sessionSegStart) / 1000;
           try { sessionRecorder.pause(); } catch (e) {}
@@ -1587,6 +3623,7 @@
         updatePauseBtn();
         resumeSessionRecording();
         askQuestion(state.current);
+        resumeMicAfterSpeech();
       }
       function resumeSessionRecording() {
         if (sessionRecorder && sessionRecorder.state === "paused") {
@@ -1615,6 +3652,21 @@
             new Promise(function (resolve) { stopVideoRecording(resolve); })
           ]).then(function () {
             state.finished = true;
+            /* If the guest answered the recorded-consent opener with
+               an agreement, record it in the rights manager. */
+            var consentItem = state.questions.filter(function (x) {
+              return /agree to be recorded/i.test(x.q);
+            })[0];
+            if (consentItem && /\b(yes|i agree|i do|agree|consent|okay|ok|sure)\b/i.test(consentItem.answer)) {
+              if (state.rights.consent === "not-asked") state.rights.consent = "granted";
+              if (state.rights.release === "not-sent" || state.rights.release === "sent") {
+                state.rights.release = "verbal";
+              }
+              syncRightsForm();
+            }
+            /* Flag numeric and superlative claims for verification
+               before anything publishes. */
+            scanClaims(true);
             buildArticle(); /* fills the article, then syncSaved marks it finished */
             show("article");
             toast(state.savedDeleted
@@ -1659,6 +3711,9 @@
               baseTranscript = (baseTranscript + " " + finalChunk).trim();
             }
             $("answerText").value = (baseTranscript + (interim ? " " + interim : "")).trim();
+            /* The producer listens to the live transcript and
+               refreshes its follow-ups as the answer grows. */
+            renderProducerSoon();
           };
           recognition.onerror = function (ev) {
             if (ev.error === "not-allowed") {
@@ -1677,25 +3732,358 @@
         if (recognition) { try { recognition.onend = null; recognition.stop(); } catch (e) {} recognition = null; }
       }
 
-      /* ---- Microphone (shared by the answer recorder and the full-conversation recorder) ---- */
-      function ensureMic() {
-        if (micStream && micStream.getAudioTracks().some(function (t) { return t.readyState === "live"; })) {
-          return Promise.resolve(micStream);
+      /* ---- Microphone: boosted, leveled, and paused while the AI speaks ----
+         Two complaints drove this design: the guest was barely audible in
+         the recording, and the AI voice was far too quiet live.
+         1. Guest loud and clear: the raw mic runs through a WebAudio chain
+            (rumble cut, presence lift, compression, makeup gain, limiter)
+            and every recorder records that processed stream — never the
+            raw, quiet mic. A slow auto-level rides the gain so a soft
+            speaker gets more boost and a loud one never clips.
+         2. AI voice at full volume: phones (iPhone especially) route
+            speaker output to the earpiece and duck it hard while a
+            microphone is open. So with Loud & clear sound on, the raw mic
+            stops while the AI voice speaks and reopens for the answer.
+            The recorders keep rolling on the processed stream throughout
+            (it stays live; it's simply silent while the question plays),
+            so the one-file recording never breaks. A watchdog reopens
+            the mic and revives the chain if either drops mid-answer,
+            so the audio cannot go out and stay out. */
+      function micConstraints() {
+        /* Loud & clear: standard voice processing for maximum clarity.
+           Off: echo cancellation off so the AI voice through the speakers
+           is captured in the recording too, at the cost of live volume. */
+        return settings.loudClear
+          ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 } }
+          : { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: { ideal: 1 }, sampleRate: { ideal: 48000 } };
+      }
+      function buildMicChain() {
+        if (micProcessed) return micProcessed;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try {
+          micCtx = new AC();
+          var input = micCtx.createGain();
+          var hp = micCtx.createBiquadFilter();
+          hp.type = "highpass"; hp.frequency.value = 75;
+          var presence = micCtx.createBiquadFilter();
+          presence.type = "peaking"; presence.frequency.value = 3200;
+          presence.Q.value = 0.9; presence.gain.value = 4;
+          var comp = micCtx.createDynamicsCompressor();
+          comp.threshold.value = -26; comp.knee.value = 18;
+          comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18;
+          micBoost = micCtx.createGain();
+          micBoost.gain.value = micGainTarget;
+          var limiter = micCtx.createDynamicsCompressor();
+          limiter.threshold.value = -3; limiter.knee.value = 0;
+          limiter.ratio.value = 20; limiter.attack.value = 0.002; limiter.release.value = 0.12;
+          micAnalyser = micCtx.createAnalyser();
+          micAnalyser.fftSize = 1024;
+          var dest = micCtx.createMediaStreamDestination();
+          input.connect(hp); hp.connect(presence); presence.connect(comp);
+          comp.connect(micBoost); micBoost.connect(limiter);
+          limiter.connect(dest); limiter.connect(micAnalyser);
+          micCtx._input = input;
+          /* Retain every node for the life of the chain. Unreferenced
+             WebAudio nodes can be garbage-collected mid-recording
+             (Safari especially), and the processed stream then goes
+             silent while the video keeps rolling — the audio "goes
+             out" and never comes back. */
+          micNodes = [input, hp, presence, comp, micBoost, limiter, micAnalyser, dest];
+          micProcessed = dest.stream;
+          micCtx.onstatechange = function () {
+            /* iOS parks the context in "interrupted" (not just
+               "suspended") after speech, calls, or route changes.
+               Nothing resumed that state before, so the recording
+               stayed silent for the rest of the interview. */
+            if (micCtx && micCtx.state !== "running" && !speaking &&
+                state.started && !state.finished && rawMicLive() &&
+                Date.now() - lastMicRecovery > 2000) {
+              lastMicRecovery = Date.now();
+              resumeMicCtx();
+            }
+          };
+          startMicMeter();
+          return micProcessed;
+        } catch (e) {
+          micCtx = null; micProcessed = null; micBoost = null; micAnalyser = null;
+          return null;
         }
+      }
+      /* Resume the chain whatever state the phone left it in —
+         "suspended" or iOS's "interrupted" — and wait (briefly) until
+         it is actually running, so a recording never starts on a
+         silent chain. The timeout keeps a stuck resume from hanging
+         the interview; the watchdog in the mic meter keeps retrying. */
+      function resumeMicCtx() {
+        if (!micCtx || micCtx.state === "running") return Promise.resolve();
+        var p;
+        try { p = micCtx.resume(); } catch (e) { return Promise.resolve(); }
+        if (!p || !p.then) return Promise.resolve();
+        return Promise.race([
+          p.catch(function () {}),
+          new Promise(function (resolve) { setTimeout(resolve, 900); })
+        ]);
+      }
+      function connectMic(stream) {
+        /* The mic finished opening after the AI started speaking
+           (questions back to back): leave it closed so the speaker
+           stays at full volume; it reopens for the answer. */
+        if (speaking && settings.loudClear) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          if (state.started) micSuspended = true;
+          return Promise.resolve(micProcessed || stream);
+        }
+        micStream = stream;
+        micSuspended = false;
+        micMutedSince = 0;
+        micEverLive = true;
+        var processed = buildMicChain();
+        if (processed && micCtx) {
+          try {
+            if (micSource) { try { micSource.disconnect(); } catch (e) {} }
+            micSource = micCtx.createMediaStreamSource(stream);
+            micSource.connect(micCtx._input);
+          } catch (e) { /* fall back to recording the raw stream */ }
+        }
+        return resumeMicCtx().then(function () {
+          resumeRecordersAfterSpeech();
+          return processed || stream;
+        });
+      }
+      function rawMicLive() {
+        return !!(micStream && micStream.getAudioTracks().some(function (t) { return t.readyState === "live"; }));
+      }
+      function ensureMic() {
+        clearTimeout(micResumeTimer); micResumeTimer = null;
+        if (rawMicLive()) {
+          return resumeMicCtx().then(function () {
+            resumeRecordersAfterSpeech();
+            return micProcessed || micStream;
+          });
+        }
+        if (micOpening) return micOpening;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           return Promise.reject(new Error("no-mic"));
         }
-        /* Echo cancellation off, so the AI voice coming through the speakers
-           is captured in the full-conversation recording too. */
-        return navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
-        }).catch(function () {
-          return navigator.mediaDevices.getUserMedia({ audio: true });
-        }).then(function (stream) { micStream = stream; return stream; });
+        micOpening = navigator.mediaDevices.getUserMedia({ audio: micConstraints() })
+          .catch(function () { return navigator.mediaDevices.getUserMedia({ audio: true }); })
+          .then(function (stream) { return connectMic(stream); })
+          .then(function (processed) { micOpening = null; return processed; })
+          .catch(function (err) { micOpening = null; throw err; });
+        return micOpening;
+      }
+      /* Stop only the raw mic (the processed stream and every recorder on
+         it keep running) so the phone gives the speaker back to the AI
+         voice at full volume. */
+      /* Create/resume the audio chain inside the tap itself — browsers
+         start an AudioContext created later (after a permission prompt)
+         suspended, which would record silence. */
+      function primeMicChain() {
+        buildMicChain();
+        if (!speaking) resumeMicCtx();
+      }
+      /* The full-interview recorders NEVER pause for a question, and
+         the audio chain is never suspended. Pausing/resuming the
+         recorders and suspending the AudioContext between every
+         question is what killed the sound in the last video: on
+         iPhone the video kept rolling while its audio went silent
+         and never came back. Instead the recorders roll start to
+         finish on the processed stream — quiet while the question
+         plays, loud and clear for the answer — so the file's audio
+         cannot drop out. Chapters mark each question's spot. */
+      function resumeRecordersAfterSpeech() {
+        if (!recordersPausedForSpeech || conversationPaused) return;
+        recordersPausedForSpeech = false;
+        if (sessionRecorder && sessionRecorder.state === "paused") {
+          sessionSegStart = Date.now();
+          try { sessionRecorder.resume(); } catch (e) {}
+        }
+        if (videoRecorder && videoRecorder.state === "paused") {
+          videoSegStart = Date.now();
+          try { videoRecorder.resume(); } catch (e) {}
+        }
+      }
+      function suspendMicForSpeech(force) {
+        /* Only safe when recorders sit on the processed stream, which
+           stays live while the raw mic is stopped. */
+        if ((!settings.loudClear && !force) || !micProcessed) return;
+        clearTimeout(micResumeTimer); micResumeTimer = null;
+        /* Recorders and chain keep rolling (see above) — only the raw
+           mic stops, so the phone hands the speaker back. */
+        if (!rawMicLive()) { if (state.started) micSuspended = true; return; }
+        micSuspended = true;
+        if (micSource) { try { micSource.disconnect(); } catch (e) {} micSource = null; }
+        micStream.getTracks().forEach(function (t) { t.stop(); });
+        micStream = null;
+        setMicMeter(0, force ? "Paused — microphone off" : "AI voice speaking — mic paused for full volume");
+      }
+      function resumeMicAfterSpeech() {
+        if (!micSuspended) return;
+        /* A short grace period: welcome → question one (and question →
+           follow-up) speak back to back, and reopening the mic between
+           them would duck the second line. Recording an answer calls
+           ensureMic directly and skips the wait. */
+        clearTimeout(micResumeTimer);
+        var attempts = 0;
+        function tryOpen() {
+          micResumeTimer = null;
+          if (!micSuspended || speaking || conversationPaused) return;
+          if (!state.started || state.finished ||
+              $("view-interview").classList.contains("hidden")) { micSuspended = false; return; }
+          attempts++;
+          ensureMic().catch(function () {
+            /* A mic that fails to reopen must not leave the rest of
+               the video silent — keep trying, then say so plainly. */
+            if (attempts < 4 && micSuspended && !speaking) {
+              micResumeTimer = setTimeout(tryOpen, 900);
+            } else if (micSuspended) {
+              toast("Microphone didn't reopen — tap Record answer to retry.");
+              setConvStatus("Microphone didn't reopen — tap Record answer to retry.", "ready");
+            }
+          });
+        }
+        micResumeTimer = setTimeout(tryOpen, 650);
       }
       function releaseMic() {
+        clearTimeout(micResumeTimer); micResumeTimer = null;
+        micSuspended = false;
+        if (micSource) { try { micSource.disconnect(); } catch (e) {} micSource = null; }
         if (micStream) { micStream.getTracks().forEach(function (t) { t.stop(); }); micStream = null; }
+        /* Keep the chain itself alive (suspended) so the next start can
+           resume it inside the tap — a chain rebuilt after a permission
+           prompt can start suspended and record silence. */
+        if (micCtx && micCtx.state === "running") { try { micCtx.suspend(); } catch (e) {} }
+        micGainTarget = 2.4;
+        if (micBoost && micCtx) micBoost.gain.setTargetAtTime(micGainTarget, micCtx.currentTime, 0.05);
+        setMicMeter(0, state.started ? "Waiting for the answer" : "Not checked yet");
       }
+      /* Each recorder gets its own clone of the processed track — some
+         browsers (Safari especially) hand silence to extra recorders
+         sharing one track, which is how a voice goes missing. */
+      function recorderAudioTrack() {
+        var stream = micProcessed || micStream;
+        if (!stream) return null;
+        var track = stream.getAudioTracks()[0];
+        if (!track) return null;
+        try { return track.clone(); } catch (e) { return track; }
+      }
+      function stopTrack(track) { if (track) { try { track.stop(); } catch (e) {} } }
+      function pickAudioMime() {
+        if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+        var candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+        for (var i = 0; i < candidates.length; i++) {
+          if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+        }
+        return "";
+      }
+      function makeAudioRecorder(stream) {
+        /* A real bitrate, not the browser's whisper-quiet default. */
+        var mime = pickAudioMime();
+        var options = { audioBitsPerSecond: 160000 };
+        if (mime) options.mimeType = mime;
+        try { return new MediaRecorder(stream, options); }
+        catch (e) {
+          try { return new MediaRecorder(stream, { audioBitsPerSecond: 160000 }); }
+          catch (e2) { return new MediaRecorder(stream); }
+        }
+      }
+      /* ---- Live mic level + slow auto-level ---- */
+      function setMicMeter(level, stateText) {
+        var pct = Math.max(0, Math.min(100, Math.round(level * 100)));
+        [["setupMeterFill", "setupMeterState"], ["ivMeterFill", "ivMeterState"]].forEach(function (ids) {
+          var fill = $(ids[0]), label = $(ids[1]);
+          if (fill) { fill.style.width = pct + "%"; fill.classList.toggle("hot", level > 0.92); }
+          if (label && stateText) label.textContent = stateText;
+        });
+      }
+      function startMicMeter() {
+        if (micMeterTimer || !micAnalyser) return;
+        var buf = new Float32Array(micAnalyser.fftSize);
+        var lastAdjust = 0;
+        micMeterTimer = setInterval(function () {
+          if (!micAnalyser) return;
+          micAnalyser.getFloatTimeDomainData(buf);
+          var sum = 0, peak = 0;
+          for (var i = 0; i < buf.length; i++) {
+            sum += buf[i] * buf[i];
+            var a = Math.abs(buf[i]); if (a > peak) peak = a;
+          }
+          var rms = Math.sqrt(sum / buf.length);
+          if (peak > micPeakSinceRec) micPeakSinceRec = peak;
+          var label = !rawMicLive() ? null
+            : peak > 0.92 ? "Very loud — a little farther back"
+            : rms > 0.045 ? "Good — loud and clear"
+            : rms > 0.012 ? "Hearing you — speak up a touch"
+            : "Listening…";
+          setMicMeter(Math.min(1, peak * 1.15), label);
+          /* Auto-level: nudge the boost toward a healthy recorded level,
+             slowly, only while the guest is actually speaking. */
+          var now = Date.now();
+          if (micBoost && rawMicLive() && !speaking && rms > 0.008 && now - lastAdjust > 700) {
+            lastAdjust = now;
+            if (rms < 0.07 && micGainTarget < 5) micGainTarget = Math.min(5, micGainTarget * 1.18);
+            else if (peak > 0.94 && micGainTarget > 1) micGainTarget = Math.max(1, micGainTarget * 0.8);
+            else if (rms > 0.16 && micGainTarget > 1.2) micGainTarget = Math.max(1.2, micGainTarget * 0.92);
+            micBoost.gain.setTargetAtTime(micGainTarget, micCtx.currentTime, 0.15);
+          }
+          /* Watchdog: if the mic track dies or stays muted, or the
+             chain stops running, mid-interview, bring the sound back
+             on its own — the audio must never go out and stay out
+             while the video keeps rolling. Only the raw mic reopens;
+             every recorder keeps rolling on the processed stream, so
+             recovery is a brief dip, not a broken file. */
+          if (state.started && !state.finished && !speaking && !conversationPaused &&
+              !$("view-interview").classList.contains("hidden")) {
+            var liveTrack = micStream && micStream.getAudioTracks()[0];
+            if (liveTrack && liveTrack.muted && liveTrack.readyState === "live") {
+              if (!micMutedSince) micMutedSince = now;
+            } else micMutedSince = 0;
+            var micDead = !rawMicLive() || (micMutedSince && now - micMutedSince > 2500);
+            if (micCtx && micCtx.state !== "running" && rawMicLive() &&
+                now - lastMicRecovery > 2000) {
+              lastMicRecovery = now;
+              resumeMicCtx();
+            } else if (micDead && micEverLive && (state.recording || !micSuspended) &&
+                       !micOpening && now - lastMicRecovery > 3000) {
+              lastMicRecovery = now;
+              micMutedSince = 0;
+              if (micSource) { try { micSource.disconnect(); } catch (e) {} micSource = null; }
+              if (micStream) {
+                micStream.getTracks().forEach(function (t) { t.stop(); });
+                micStream = null;
+              }
+              if (state.recording) setMicMeter(0, "Microphone dropped — reconnecting…");
+              ensureMic().catch(function () {});
+            }
+          }
+          /* If an answer is coming in near-silent, say so while there's
+             still time to fix it — not after the interview. */
+          if (state.recording && !micQuietWarned && recStart &&
+              now - recStart > 4000 && micPeakSinceRec < 0.03) {
+            micQuietWarned = true;
+            $("recStatus").textContent = "Barely hearing the guest — move the phone closer, check nothing is covering the microphone, and speak up. The recording is being boosted, but it needs a voice to work with.";
+            setMicMeter(0, "Too quiet — move closer");
+          }
+        }, 110);
+      }
+
+      /* Playback gets the speaker too: reviewing an answer while the mic
+         is open is ducked to the earpiece on phones, same as the AI
+         voice. Pause the raw mic while anything plays, reopen after. */
+      ["playback", "sessionPlayback", "videoPlayback", "micTestPlayback"].forEach(function (id) {
+        var el = $(id);
+        if (!el) return;
+        el.addEventListener("play", function () {
+          el.volume = 1;
+          if (!state.recording) suspendMicForSpeech(true);
+        });
+        ["pause", "ended"].forEach(function (ev) {
+          el.addEventListener(ev, function () {
+            if (!state.recording && !speaking) resumeMicAfterSpeech();
+          });
+        });
+      });
 
       /* ---- Camera (for the one-file full-interview video) ---- */
       function ensureCamera() {
@@ -1756,13 +4144,15 @@
       function startSessionRecording() {
         updateSessionUI();
         if (!settings.fullRec || sessionRecorder || typeof MediaRecorder === "undefined") return Promise.resolve();
-        return ensureMic().then(function (stream) {
+        return ensureMic().then(function () {
           if (!state.started || sessionRecorder) return;
           sessionChunks = [];
           sessionAccum = 0;
           sessionDuration = 0;
-          try { sessionRecorder = new MediaRecorder(stream); }
-          catch (e) { sessionRecorder = null; return; }
+          sessionTrack = recorderAudioTrack();
+          if (!sessionTrack) return;
+          try { sessionRecorder = makeAudioRecorder(new MediaStream([sessionTrack])); }
+          catch (e) { sessionRecorder = null; stopTrack(sessionTrack); sessionTrack = null; return; }
           sessionRecorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) sessionChunks.push(ev.data); };
           sessionRecorder.onstop = finalizeSession;
           sessionRecorder.start(1000);
@@ -1785,6 +4175,7 @@
           sessionDuration = dur;
         }
         sessionRecorder = null;
+        stopTrack(sessionTrack); sessionTrack = null;
         updateSessionUI();
         renderSessionAudio();
         releaseMediaIfIdle();
@@ -1804,7 +4195,7 @@
       }
       function renderSessionAudio() { renderFullRecording(); }
       $("dlSessionBtn").addEventListener("click", function () {
-        if (sessionBlob) download(slugify(state.guest.name) + "-full-interview-audio." + audioExt(sessionBlob), sessionBlob);
+        if (sessionBlob) saveInterviewFile(slugify(state.guest.name) + "-full-interview-audio." + audioExt(sessionBlob), sessionBlob);
       });
 
       /* ---- Full-interview video: the whole interview in ONE file ----
@@ -1847,7 +4238,7 @@
         if (!settings.videoRec || videoRecorder || typeof MediaRecorder === "undefined") return Promise.resolve();
         return Promise.all([ensureMic(), ensureCamera()]).then(function (streams) {
           if (!state.started || videoRecorder) return;
-          var mic = streams[0], cam = streams[1];
+          var cam = streams[1];
           var stage = $("videoStage");
           stage.className = "video-stage " + settings.videoFormat;
           $("videoWho").textContent = state.guest.name;
@@ -1856,19 +4247,22 @@
           pv.classList.toggle("mirror", settings.camera === "user");
           var playPromise = pv.play();
           if (playPromise && playPromise.catch) playPromise.catch(function () {});
+          /* The video's audio is the same boosted, leveled guest voice
+             as every other recording — its own clone of the track. */
+          videoTrack = recorderAudioTrack();
           var combined = new MediaStream(
-            cam.getVideoTracks().concat(mic.getAudioTracks())
+            cam.getVideoTracks().concat(videoTrack ? [videoTrack] : [])
           );
           videoChunks = [];
           videoAccum = 0;
           videoDuration = 0;
           var mime = pickVideoMime();
-          var options = { videoBitsPerSecond: 3500000, audioBitsPerSecond: 128000 };
+          var options = { videoBitsPerSecond: 3500000, audioBitsPerSecond: 192000 };
           if (mime) options.mimeType = mime;
           try { videoRecorder = new MediaRecorder(combined, options); }
           catch (e) {
             try { videoRecorder = new MediaRecorder(combined); }
-            catch (e2) { videoRecorder = null; return; }
+            catch (e2) { videoRecorder = null; stopTrack(videoTrack); videoTrack = null; return; }
           }
           videoRecorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) videoChunks.push(ev.data); };
           videoRecorder.onstop = finalizeVideo;
@@ -1894,6 +4288,7 @@
           videoDuration = dur;
         }
         videoRecorder = null;
+        stopTrack(videoTrack); videoTrack = null;
         updateSessionUI();
         renderVideo();
         releaseMediaIfIdle();
@@ -1946,14 +4341,14 @@
           : "Full interview audio — one file";
         var pb = $("videoPlayback");
         if (hasVideo && videoUrl) {
-          pb.src = videoUrl;
+          pb.src = videoUrl; pb.volume = 1;
           pb.className = "video-playback" + (settings.videoFormat === "vertical" ? " vertical" : "");
         } else {
           pb.removeAttribute("src");
           pb.className = "video-playback hidden";
         }
         var ap = $("sessionPlayback");
-        if (hasAudio && sessionUrl) { ap.src = sessionUrl; ap.classList.remove("hidden"); }
+        if (hasAudio && sessionUrl) { ap.src = sessionUrl; ap.volume = 1; ap.classList.remove("hidden"); }
         else { ap.removeAttribute("src"); ap.classList.add("hidden"); }
         $("dlVideoBtn").classList.toggle("hidden", mode === "audio" && !hasVideo);
         $("dlVideoBtn").disabled = !hasVideo;
@@ -1963,17 +4358,27 @@
           ? "Download conversation audio"
           : "Download the full interview audio (one file)";
         $("dlChaptersBtn").disabled = !chapters.length;
+        /* The big one-tap download at the top of the finish screen:
+           the one-file video if there is one, else the one-file audio. */
+        $("dlInterviewBtn").disabled = !(hasVideo || hasAudio);
+        $("dlInterviewTxt").textContent = hasVideo
+          ? "Download the interview — video (one file)"
+          : hasAudio
+            ? "Download the interview — audio (one file)"
+            : "Download the interview (no recording yet)";
         $("videoMeta").textContent = hasVideo
           ? "The whole interview in one " + videoExt(videoBlob).toUpperCase() + " file — " +
             fmtTime(videoDuration) + " · " + (videoBlob.size / 1048576).toFixed(1) + " MB · " +
             (settings.videoFormat === "vertical" ? "vertical 9:16" : "horizontal 16:9") +
-            (hasAudio ? ". The conversation audio is saved as its own file too." : ".") +
+            (settings.loudClear ? ". The questions played at full volume live; the answers are loud and clear, with a quiet beat while each question played." : ".") +
+            (hasAudio ? " The conversation audio is saved as its own file too." : "") +
             " It's in Saved interviews while Interviewr is open — download the package to keep it for good."
           : hasAudio
             ? (mode === "video"
                 ? "No video captured — the camera may have been blocked. The full interview audio below has the whole interview in one file — "
                 : "The whole interview in one continuous audio file — ") +
               fmtTime(sessionDuration) + " · " + Math.max(1, Math.round(sessionBlob.size / 1024)) + " KB." +
+              (settings.loudClear ? " The questions played at full volume live; the answers are loud and clear, with a quiet beat while each question played." : "") +
               " It's in Saved interviews while Interviewr is open — download the package to keep it for good."
             : settings.fullRec
               ? "No full recording captured — the microphone" + (mode === "video" ? " or camera" : "") +
@@ -1987,11 +4392,17 @@
           ol.appendChild(li);
         });
         $("chapterHint").textContent = chapters.length
-          ? "Chapters mark where each question starts in the recording — paste them into a YouTube description or use them to cut clips."
+          ? (settings.loudClear
+            ? "With Loud & clear sound on, the questions played at full volume live and the recording kept rolling the whole time, so the sound never drops out — a quiet beat while each question played, then the answer loud and clear. Chapters mark where each question was asked; paste them into a YouTube description or use them to cut clips."
+            : "Chapters mark where each question starts in the recording — paste them into a YouTube description or use them to cut clips.")
           : "Chapters mark where each question starts in the recording. None were captured for this interview.";
       }
       $("dlVideoBtn").addEventListener("click", function () {
-        if (videoBlob) download(videoFilename(), videoBlob);
+        if (videoBlob) saveInterviewFile(videoFilename(), videoBlob);
+      });
+      $("dlInterviewBtn").addEventListener("click", function () {
+        if (videoBlob) saveInterviewFile(videoFilename(), videoBlob);
+        else if (sessionBlob) saveInterviewFile(slugify(state.guest.name) + "-full-interview-audio." + audioExt(sessionBlob), sessionBlob);
       });
       $("dlChaptersBtn").addEventListener("click", function () {
         if (chapters.length) download(slugify(state.guest.name) + "-chapters.txt", new Blob([chaptersText()], { type: "text/plain" }));
@@ -2005,19 +4416,21 @@
           setConvStatus("Recording isn't available here — type the answer below.", "ready");
           return;
         }
-        ensureMic().then(function (stream) {
+        ensureMic().then(function () {
           if (state.recording) return;
           conversationPaused = false;
           updatePauseBtn();
           resumeSessionRecording();
           recItem = state.questions[state.current];
           chunks = [];
-          try { answerRecorder = new MediaRecorder(stream); }
-          catch (e) { answerRecorder = new MediaRecorder(stream, {}); }
+          answerTrack = recorderAudioTrack();
+          if (!answerTrack) throw new Error("no-mic-track");
+          answerRecorder = makeAudioRecorder(new MediaStream([answerTrack]));
           answerRecorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
           answerRecorder.onstop = finishRecording;
           answerRecorder.start(250);
           recStart = Date.now();
+          micPeakSinceRec = 0; micQuietWarned = false;
           setRecUI(true);
           setConvStatus("Recording the answer — tap Done when finished.", "listening");
           $("recStatus").textContent = SR
@@ -2037,6 +4450,7 @@
 
       function finishRecording() {
         clearInterval(recTick);
+        stopTrack(answerTrack); answerTrack = null;
         var item = recItem || state.questions[state.current];
         var dur = (Date.now() - recStart) / 1000;
         if (chunks.length && item) {
@@ -2047,7 +4461,7 @@
           item.duration = dur;
           if (item === state.questions[state.current]) {
             var pb = $("playback");
-            pb.src = item.audioUrl;
+            pb.src = item.audioUrl; pb.volume = 1;
             pb.classList.remove("hidden");
             $("recStatus").textContent = "Recording saved (" + fmtTime(dur) + "). Review the transcript, then tap Done to continue.";
           }
@@ -2075,6 +4489,7 @@
           stopRecording();
           setConvStatus("Answer saved — tap Done to continue, or record again to replace it.", "ready");
         } else {
+          primeMicChain();
           cancelSpeech();
           startRecording();
         }
@@ -2114,6 +4529,14 @@
         renderArticle();
         renderAudioList();
         renderFullRecording();
+        renderContent();
+        renderRights();
+        renderConnections();
+        syncSaved();
+        /* Content titles/captions were generated into the fields —
+           keep the saved copy in step with them. */
+        state.content.titles = $("contentTitles").value;
+        state.content.captions = $("contentCaptions").value;
         syncSaved();
       }
 
@@ -2338,6 +4761,18 @@
           lines.push("Chapters:");
           chapters.forEach(function (ch) { lines.push("  " + fmtChapter(ch.t) + " " + ch.label); });
         }
+        lines.push("Consent: " + (CONSENT_LABELS[state.rights.consent] || state.rights.consent) +
+          " · Release: " + (RELEASE_LABELS[state.rights.release] || state.rights.release) +
+          (state.rights.embargo ? " · Embargo until " + state.rights.embargo : ""));
+        var archiveGroups = entryEntities({
+          guest: state.guest, questions: state.questions,
+          intel: state.intel, links: state.links
+        });
+        ARCHIVE_GROUPS.forEach(function (g) {
+          if (archiveGroups[g[0]].length) {
+            lines.push("Archive — " + g[1] + ": " + archiveGroups[g[0]].join(", "));
+          }
+        });
         lines.push("========================================");
         state.questions.forEach(function (item, i) {
           lines.push("");
@@ -2418,7 +4853,20 @@
           zip.file(base + "-article.md", articleMarkdown());
           zip.file(base + "-article.html", doc);
           zip.file(base + "-transcript.txt", transcriptText());
-          zip.file("interviewr-creation-record.txt", CREATION_RECORD);
+          zip.file(base + "-content-pack.txt", contentPackText());
+          var srt = captionsSrt();
+          if (srt.trim()) zip.file(base + "-captions.srt", srt);
+          if (!GUEST_MODE) {
+            zip.file(base + "-guest-intelligence.txt", intelText());
+            zip.file(base + "-rights-release.txt", releaseText());
+            zip.file(base + "-archive-record.txt", archiveLinksText());
+            zip.file("interviewr-archive-backup.json", archiveBackupText());
+          }
+          if (generatedClips.length) {
+            var clipFolder = zip.folder("clips");
+            generatedClips.forEach(function (clip) { clipFolder.file(clip.name, clip.blob); });
+          }
+          if (!GUEST_MODE) zip.file("interviewr-creation-record.txt", CREATION_RECORD);
           if (videoBlob) zip.file(videoFilename(), videoBlob);
           if (chapters.length) zip.file(base + "-chapters.txt", chaptersText());
           if (sessionBlob) zip.file(base + "-full-interview-audio." + audioExt(sessionBlob), sessionBlob);
@@ -2434,9 +4882,8 @@
           }
           return zip.generateAsync({ type: "blob" });
         }).then(function (blob) {
-          download(base + "-interview-package.zip", blob);
+          saveInterviewFile(base + "-interview-package.zip", blob);
           markPackageDownloaded();
-          toast("Full interview package downloaded — this interview is kept for good.");
         });
       });
 
@@ -2456,8 +4903,11 @@
           state = {
             guest: { name: "", org: "", category: "" },
             questions: [], current: 0, recording: false, started: false,
-            mode: settings.mode, savedId: null, finished: false
+            mode: settings.mode, savedId: null, finished: false,
+            intel: blankIntel(), rights: blankRights(), links: blankLinks(),
+            content: { titles: "", captions: "" }
           };
+          clearWorkspace();
           $("guestName").value = ""; $("guestOrg").value = "";
           loadSet($("qset").value);
           renderSavedList();
@@ -2498,8 +4948,12 @@
           mode: state.mode || settings.mode,
           guest: { name: state.guest.name, org: state.guest.org, category: state.guest.category },
           questions: state.questions.map(function (q) {
-            return { q: q.q, answer: q.answer, skipped: q.skipped, audioBlob: q.audioBlob, duration: q.duration };
+            return { q: q.q, answer: q.answer, skipped: q.skipped, audioBlob: q.audioBlob, duration: q.duration, followUp: !!q.followUp };
           }),
+          intel: JSON.parse(JSON.stringify(state.intel)),
+          rights: JSON.parse(JSON.stringify(state.rights)),
+          links: JSON.parse(JSON.stringify(state.links)),
+          content: { titles: state.content.titles, captions: state.content.captions },
           sessionBlob: sessionBlob,
           sessionDuration: sessionDuration,
           videoBlob: videoBlob,
@@ -2550,11 +5004,18 @@
         var sorted = savedInterviews.slice().sort(function (a, b) { return b.updatedAt - a.updatedAt; });
         sorted.forEach(function (entry) {
           var dur = entry.videoDuration || entry.sessionDuration;
+          var entryRights = entry.rights || blankRights();
           var bits = [
             entry.status === "finished" ? "Finished" : "In progress",
             entryAnswered(entry) + " of " + entry.questions.length + " answered",
+            GUEST_MODE ? ""
+              : entryRights.embargo && new Date(entryRights.embargo + "T00:00:00") > new Date()
+              ? "embargoed until " + entryRights.embargo
+              : (entryRights.release === "signed" || entryRights.release === "verbal"
+                  ? "release on file" : "release pending"),
             dur ? fmtTime(dur) : "",
             fmtSize(entrySize(entry)),
+            entry.imported ? "restored from backup (recordings in its .zip package)" : "",
             entry.downloaded ? "package downloaded ✓" : "package not downloaded yet",
             "saved " + fmtSavedWhen(entry.updatedAt),
             entry.id === state.savedId && state.started ? "open now" : ""
@@ -2569,14 +5030,28 @@
             (sub ? '<div class="s-sub">' + esc(sub) + "</div>" : "") +
             '<div class="s-sub">' + esc(bits) + "</div></div>" +
             '<div class="saved-actions">' +
-            '<button class="btn small primary" type="button" data-act="open">Open</button>' +
+            '<button class="btn small primary" type="button" data-act="download">Download interview</button>' +
+            '<button class="btn small" type="button" data-act="open">Open</button>' +
             '<button class="btn small" type="button" data-act="package">Package (.zip)</button>' +
             '<button class="btn small" type="button" data-act="delete">' +
             (armedDeleteId === entry.id ? "Tap again to delete" : "Delete") + "</button></div>";
           li.querySelectorAll("button[data-act]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               var act = btn.getAttribute("data-act");
-              if (act === "open") openSaved(entry, false);
+              if (act === "download") {
+                /* Straight to the one-file recording, no need to open
+                   the interview first. No recording yet (still running,
+                   or restored from a backup) → the full package. */
+                if (entry.videoBlob) {
+                  saveInterviewFile(slugify(entry.guest.name) + "-full-interview-video." + videoExt(entry.videoBlob), entry.videoBlob);
+                } else if (entry.sessionBlob) {
+                  saveInterviewFile(slugify(entry.guest.name) + "-full-interview-audio." + audioExt(entry.sessionBlob), entry.sessionBlob);
+                } else {
+                  toast("No recording saved for this one yet — downloading its package instead.");
+                  openSaved(entry, true);
+                }
+              }
+              else if (act === "open") openSaved(entry, false);
               else if (act === "package") openSaved(entry, true);
               else if (act === "delete") {
                 if (armedDeleteId !== entry.id) {
@@ -2603,10 +5078,14 @@
           });
           ul.appendChild(li);
         });
+        /* No saved interviews yet = no card. A first-time guest sees
+           only the steps; the library appears once it has something. */
+        $("savedCard").classList.toggle("hidden", !savedInterviews.length);
         $("savedHint").textContent = savedInterviews.length
           ? savedInterviews.length + (savedInterviews.length === 1 ? " interview" : " interviews") +
-            " saved. Open one to review or keep working on it, or download its package to keep it for good."
-          : "No saved interviews yet — start one below and it will appear here.";
+            " saved. Open one to review it, or download it to keep it for good."
+          : "";
+        renderArchive();
       }
 
       function updateSavedBanner() {
@@ -2697,7 +5176,8 @@
               q: q.q, answer: q.answer, skipped: q.skipped,
               audioBlob: q.audioBlob,
               audioUrl: q.audioBlob ? URL.createObjectURL(q.audioBlob) : null,
-              duration: q.duration
+              duration: q.duration,
+              followUp: !!q.followUp
             };
           }),
           current: 0,
@@ -2705,7 +5185,13 @@
           started: true,
           mode: entry.mode,
           savedId: entry.id,
-          finished: entry.status === "finished"
+          finished: entry.status === "finished",
+          intel: entry.intel ? JSON.parse(JSON.stringify(entry.intel)) : blankIntel(),
+          rights: entry.rights ? JSON.parse(JSON.stringify(entry.rights)) : blankRights(),
+          links: entry.links ? JSON.parse(JSON.stringify(entry.links)) : blankLinks(),
+          content: entry.content
+            ? { titles: entry.content.titles || "", captions: entry.content.captions || "" }
+            : { titles: "", captions: "" }
         };
         settings.videoFormat = entry.videoFormat || settings.videoFormat;
         settings.camera = entry.camera || settings.camera;
@@ -2734,6 +5220,12 @@
         $("artDek").value = entry.article.dek || "";
         $("artIntro").value = entry.article.intro || "";
         $("artOutro").value = entry.article.outro || "";
+        $("contentTitles").value = state.content.titles;
+        $("contentCaptions").value = state.content.captions;
+        $("transcriptSearch").value = "";
+        syncIntelForm();
+        syncRightsForm();
+        syncLinksForm();
         $("sideTitle").textContent = entry.guest.name;
         $("sideSub").textContent = [(entry.mode === "video" ? "Video interview" : "Audio interview"), entry.guest.category, entry.guest.org].filter(Boolean).join(" · ");
         $("audioStage").classList.toggle("hidden", entry.mode !== "audio");
@@ -2763,11 +5255,13 @@
           try { if (sessionRecorder.state !== "inactive") sessionRecorder.stop(); } catch (e) {}
           sessionRecorder = null;
         }
+        stopTrack(sessionTrack); sessionTrack = null;
         if (videoRecorder) {
           videoRecorder.onstop = null;
           try { if (videoRecorder.state !== "inactive") videoRecorder.stop(); } catch (e) {}
           videoRecorder = null;
         }
+        stopTrack(videoTrack); videoTrack = null;
         clearInterval(sessionTick);
         sessionChunks = []; sessionBlob = null; sessionDuration = 0; sessionAccum = 0;
         if (sessionUrl) { URL.revokeObjectURL(sessionUrl); sessionUrl = null; }
@@ -2788,6 +5282,15 @@
         articlePhotos = [];
         renderPhotoList();
         ["artHeadline", "artDek", "artIntro", "artOutro"].forEach(function (id) { $(id).value = ""; });
+        /* The content pack belongs to the interview that just ended;
+           guest intelligence, rights, and archive links are kept for
+           the guest about to start (clearWorkspace handles a guest
+           switch and the New interview button). */
+        state.content = { titles: "", captions: "" };
+        generatedClips = [];
+        $("contentTitles").value = "";
+        $("contentCaptions").value = "";
+        $("transcriptSearch").value = "";
         state.savedId = null;
         state.savedDeleted = false;
         state.finished = false;
@@ -3009,10 +5512,117 @@
         "reopened to review or keep working, downloaded as its full .zip",
         "package, or deleted; starting a new interview no longer clears",
         "the last one. The library lives in the page while Interviewr is",
-        "open, and the downloaded package is the permanent copy."
+        "open, and the downloaded package is the permanent copy.",
+        "",
+        "December 13, 2026, 2:56 PM Eastern Time — creator's prompt:",
+        "\"Implement this into interviewr\" followed by five systems:",
+        "(1) an intelligent interview producer that listens and suggests",
+        "context-aware follow-up questions from what the guest just said;",
+        "(2) an interview-to-content engine — timestamped highlights,",
+        "short-form clip plan, YouTube titles, captions, searchable",
+        "transcript; (3) a living oral-history archive linking interviews",
+        "to people, events, locations, organizations, and milestones;",
+        "(4) a guest intelligence workspace — profiles, research",
+        "timelines, customized outlines, unverified-claim flags, source",
+        "links; (5) an interview rights and release manager — consent,",
+        "release forms, usage permissions, embargoes, corrections, and",
+        "licensing records.",
+        "Built the same day, all five, running on the device: the producer",
+        "reads the live transcript and builds follow-ups from the names,",
+        "places, years, numbers, and story threads in each answer,",
+        "askable on the spot by the AI voice or added to the list; the",
+        "content engine scores highlights from the transcript, places",
+        "them on the chapter timestamps, cuts real 45-second clips from",
+        "the full recording on the device, ready to download and post,",
+        "writes titles and Instagram/TikTok/YouTube captions, exports an",
+        ".srt caption file, and makes the transcript searchable with",
+        "tap-to-play results; the archive indexes every saved interview",
+        "by people, events, locations, organizations, and milestones",
+        "(typed links plus the guest, organization, and years picked up",
+        "from answers), searches across all interviews, and shows",
+        "connections between interviews that share them, and exports/",
+        "imports an archive backup file so the archive carries across",
+        "sessions and devices; the guest",
+        "intelligence workspace holds the profile, timeline (which can",
+        "generate its own interview questions), sources, outline, and",
+        "claim flags with verification status, auto-scanning answers for",
+        "numeric and superlative claims at the finish; and the rights",
+        "manager records consent, release status, permitted uses,",
+        "embargo, licensing, restrictions, and corrections, checks",
+        "publish readiness on the article screen, opens the interview",
+        "with a recorded-consent question, and exports a release record",
+        "with a signature block. All five save with each interview and",
+        "ride in the .zip package.",
+        "",
+        "December 13, 2026, afternoon Eastern Time — creator's prompt,",
+        "verbatim:",
+        "\"Couldn't hear my voice in the interview and the ai Voice is way",
+        "too low to hear needs to be clear\"",
+        "Built the same day: loud-and-clear sound, on by default. Phones",
+        "duck speaker output to the earpiece while a microphone is open,",
+        "so the microphone now pauses while the AI voice speaks — the",
+        "questions play at full volume — and reopens for the answer. The",
+        "guest's voice runs through a boost chain (rumble cut, presence",
+        "lift, compression, auto-leveling makeup gain, limiter) and every",
+        "recording — per-answer, full audio, and the one-file video —",
+        "records that boosted voice at a full bitrate, each on its own",
+        "track. The full-interview recorders pause during each question",
+        "so the one file holds the answers back to back with no silent",
+        "gaps, chapters marking where each question was asked. A live",
+        "mic-level meter shows the guest registering (and warns if an",
+        "answer is coming in too quiet), and the sound check plays the",
+        "AI voice, then records and plays back your own voice so both",
+        "levels can be heard before starting. Turning Loud & clear off",
+        "restores capturing the AI questions through the speaker in the",
+        "recording, at much lower live volume.",
+        "",
+        "December 13, 2026 — download the interview. Jake's direction,",
+        "verbatim:",
+        "\"Also could download the interview\"",
+        "Built the same day: a one-tap \"Download the interview\" button",
+        "leads the finish screen and sits on every saved interview,",
+        "saving the one-file video (or audio) directly. On phones the",
+        "file goes through the system save sheet — Save Video to",
+        "Photos or Save to Files on iPhone, where plain download links",
+        "often do nothing — with the normal download as fallback and",
+        "on desktop. The .zip package saves the same way, and download",
+        "links now stay alive long enough for large files to finish.",
+        "",
+        "December 13, 2026, later that afternoon Eastern Time —",
+        "creator's prompt, verbatim:",
+        "\"Check the last video the audio goes out\"",
+        "Diagnosed and fixed the same day. The loud-and-clear design",
+        "paused the full-interview recorders and suspended the audio",
+        "chain between every question; on iPhone the video kept",
+        "rolling while its audio went silent and never came back.",
+        "Now the recorders and the chain roll start to finish without",
+        "pausing — quiet while the question plays, loud and clear for",
+        "the answer — every node in the boost chain is retained so it",
+        "cannot be collected mid-recording, the chain revives itself",
+        "if iOS interrupts it, a watchdog reopens the microphone if",
+        "its track dies or stays muted mid-answer, and a microphone",
+        "that fails to reopen retries instead of leaving the rest of",
+        "the video silent.",
+        "",
+        "December 13, 2026, afternoon Eastern Time —",
+        "creator's prompt, verbatim:",
+        "\"In the Daosmedia.com version take off these only on website",
+        "also make the build user friendly easier to use\"",
+        "(with screenshots of the Oral-history archive card and the",
+        "Creation record card). Guest mode added: on daosmedia.com",
+        "(or any ?guest link) the oral-history archive and creation",
+        "record are hidden entirely and kept out of the guest's .zip,",
+        "and producer prep tools (guest intelligence, rights &",
+        "release, content engine, archive links) are hidden too;",
+        "the creator's own version keeps all of them. The setup was",
+        "rebuilt guest-first: three plain steps, name, category,",
+        "audio-or-video with sound check, and a large sticky Start",
+        "button; question editing, recording options, and producer",
+        "follow-ups are tucked into tap-to-open sections, and Saved",
+        "interviews appears only once an interview exists."
       ].join("\n");
 
-      $("recordText").textContent = CREATION_RECORD;
+      if (!GUEST_MODE) $("recordText").textContent = CREATION_RECORD;
       $("dlRecordBtn").addEventListener("click", function () {
         download("interviewr-creation-record.txt", new Blob([CREATION_RECORD], { type: "text/plain" }));
       });
@@ -3024,8 +5634,12 @@
       });
 
       /* ================= Init ================= */
+      applyGuestCopy();
       loadSet("martial-artist");
       validateSetup();
+      renderIntel();
+      renderRights();
+      renderProducer();
       renderSavedList();
       updateSavedBanner();
     </script>
