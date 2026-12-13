@@ -2094,22 +2094,23 @@ function renderRankHero(fighters){
 }
 /* ---- Featured Martial Artists (Jake, Dec 13, 2026) -------------------
    Every artist we do a blog post for is kept as a featured martial
-   artist, in Jake's order: Tony Watts first, then Goodtime Slim,
-   RQ Tek, Khaleeq Lewis, Bizzy Bee, then any other blog-post artists
+   artist, in Jake's order: Tony Watts first, then Khaleeq Lewis,
+   then any other blog-post artists
    (appended automatically below from BLOG_POSTS, most recent first).
    This is featured display order only — voting/rankings by votes in
    fighter_profiles and Top Artists are untouched. */
 var FEATURED_MARTIAL_ARTISTS = [
   {name: 'Tony Watts', note: 'Grandmaster \u2014 Head of Security for Teddy Riley, Michael Jackson, Guy, Bon Jovi, DMX, & More', blog: '#blog/gm-tony-watts-head-of-security-for-teddy-riley-michael-jackson-guy-bon-jovi-dmx-more-daos'},
-  {name: 'GTS (Goodtime Slim)', note: 'Went off at the DAOS Party \u2014 watch the performance', blog: 'https://deadlyartofsurvival.com/blogs/news/g-t-s-good-time-slim-went-off-at-the-daos-party-watch-the-performance'},
-  {name: 'R.Q. Tek', note: 'Performed live at the DAOS Party \u2014 watch the performance', blog: 'https://deadlyartofsurvival.com/blogs/news/r-q-tek-went-in-at-the-daos-party-watch-the-performance', voteSlug: 'r-q-tek'},
-  {name: 'Khaleeq Lewis', note: 'Knife defense demonstration at the DAOS Party', blog: 'https://deadlyartofsurvival.com/blogs/news/khaleeq-lewis-knife-defense-demonstration-at-the-daos-party'},
-  {name: 'Bizzy Bee', note: 'Went off at the DAOS Party \u2014 watch the full performance', blog: '#blog/bizzy-bee-went-off-at-the-daos-party-watch-the-full-performance', voteSlug: 'bizzy-bee'}
+  {name: 'Khaleeq Lewis', note: 'Knife defense demonstration at the DAOS Party', blog: 'https://deadlyartofsurvival.com/blogs/news/khaleeq-lewis-knife-defense-demonstration-at-the-daos-party'}
 ];
 function featuredMartialArtists(){
   var list = FEATURED_MARTIAL_ARTISTS.slice();
   var seen = {};
   list.forEach(function(a){ seen[a.name.toLowerCase()] = true; });
+  /* Jake, Dec 13, 2026: GTS (Goodtime Slim), R.Q. Tek and Bizzy Bee
+     come off Featured Martial Artists — they stay on Top Artists
+     only, so the blog auto-append below must not re-add them. */
+  ['gts (goodtime slim)', 'r.q. tek', 'bizzy bee'].forEach(function(n){ seen[n] = true; });
   /* Keep future blog-post artists featured too: any BLOG_ARTISTS name
      matching an embedded blog post title/slug, not already listed,
      appends after Jake's five in blog order (most recent first). */
