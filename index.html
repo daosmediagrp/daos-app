@@ -583,7 +583,6 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
   <div class="card"><h3>Party Vault</h3><p>Photos &amp; videos from DAOS events, shot by DAOS photographers. Find yours, buy it, download the full-size original. Photos $10 &middot; Videos $25 (DAOS Points).</p><div id="vaultUploadBox"></div><div id="vaultOptInBox"></div><p id="vaultMsg" class="meta"></p><div id="vaultGrid"></div><div id="vaultMine"></div><p class="meta" style="margin-top:14px">More galleries: <a href="https://deadlyartofsurvival.com/pages/party-vault" target="_blank" rel="noopener">deadlyartofsurvival.com</a></p></div>
 </section>
 <section id="blog" class="tabpane">
-  <div class="card"><h3>Featured Martial Artists</h3><p class="meta">Every artist DAOS features on the blog is kept here as a featured martial artist.</p><div id="blogFeaturedArtists" class="fighter-grid"></div></div>
   <div id="blogFeed"></div>
   <div id="blogPost" style="display:none"></div>
   <div class="card" id="blogFormCard" style="display:none">
@@ -932,7 +931,7 @@ document.getElementById('daosCallForm').addEventListener('submit', function(e) {
     <button class="drawer-row" onclick="goTab('profile',7)"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg></span>Profile</button>
     <a class="drawer-row" href="https://deadlyartofsurvival.com/products/daos-party"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.3a2.7 2.7 0 0 0 0 5.4V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.3a2.7 2.7 0 0 0 0-5.4V8z"/><path d="M13.5 7v2"/><path d="M13.5 11v2"/><path d="M13.5 15v2"/></svg></span>DAOS Party &mdash; Dec 5</a>
     <button class="drawer-row" onclick="goTab('events',1)"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg></span>DAOS CON</button>
-    <button class="drawer-row" onclick="goTab('bookacall',13)"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Book a Call</button>
+    <button class="drawer-row" onclick="goTab('bookacall',-1)"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>Book a Call</button>
   </div>
   <button class="seemore" id="seeMoreBtn" onclick="toggleSeeMore()">See more</button>
   <div class="drawer-group">
@@ -1965,10 +1964,10 @@ async function loadRankings(){
 function openMyProfile(){
   if (!currentUser) { openAuthModal(); return; }
   if (myProfile && myProfile.id) { openMember(myProfile.id); return; }
-  showTab('network', document.querySelectorAll('#tabs button')[10]);
+  showTab('network', document.querySelectorAll('#tabs button')[9]);
 }
 async function openMember(userId){
-  showTab('network', document.querySelectorAll('#tabs button')[10]);
+  showTab('network', document.querySelectorAll('#tabs button')[9]);
   var box = document.getElementById('memberDetail'); if (!box) return;
   box.style.display = 'block';
   box.innerHTML = '<div class="card"><p class="meta">Loading profile…</p></div>';
@@ -2059,11 +2058,11 @@ function fighterPhotoHtml(p, big){
 }
 function renderRankHero(fighters){
   var hero = document.getElementById('rankHeroBody'); if (!hero) return;
-  if (!fighters || !fighters.length) { hero.innerHTML = '<p class="meta">Rankings open soon — be the first to create a martial artist profile.</p><button class="btn" type="button" onclick="goTab(\'fighters\',9)">Martial Artists</button>'; return; }
+  if (!fighters || !fighters.length) { hero.innerHTML = '<p class="meta">Rankings open soon — be the first to create a martial artist profile.</p><button class="btn" type="button" onclick="goTab(\'fighters\',8)">Martial Artists</button>'; return; }
   var top = fighters.slice(0, 3);
   hero.innerHTML = top.map(function(p, i){
     return '<div style="padding:8px 0;border-top:1px solid var(--border)"><strong>' + (i + 1) + '. ' + escapeHtml(p.display_name) + '</strong> &mdash; ' + (p.votes_count || 0) + ' vote' + ((p.votes_count || 0) === 1 ? '' : 's') + ' <button class="btn" type="button" onclick="openFighter(\'' + escapeHtml(p.slug) + '\')">Vote</button></div>';
-  }).join('') + '<p style="margin-top:8px"><button class="btn dark" type="button" onclick="goTab(\'rankings\',11)">See full rankings</button></p>';
+  }).join('') + '<p style="margin-top:8px"><button class="btn dark" type="button" onclick="goTab(\'rankings\',10)">See full rankings</button></p>';
 }
 /* ---- Featured Martial Artists (Jake, Dec 13, 2026) -------------------
    Every artist we do a blog post for is kept as a featured martial
@@ -2137,7 +2136,7 @@ async function loadFighters(){
   }).join('');
 }
 async function openFighter(slug){
-  var fightersBtn = document.querySelectorAll('#tabs button')[9];
+  var fightersBtn = document.querySelectorAll('#tabs button')[8];
   showTab('fighters', fightersBtn);
   var box = document.getElementById('fighterDetail'); if (!box) return;
   box.style.display = 'block';
@@ -3463,7 +3462,7 @@ async function renderMyPointsBox(){
     '<p class="meta">Earn: a post, like, comment, or share = <b>1 point</b> each (likes max ' + LIKE_DAILY_CAP + '/day). Attending a DAOS event = <b>automatic level up + attendance stamp</b>. Referrals pay when your friend joins or buys — never for the invite alone.</p>' +
     '<h3 style="margin-top:14px">The ladder — earned points only</h3>' + rows +
     '<p id="claimRewardMsg" class="meta"></p>' +
-    '<p style="margin-top:12px"><button class="btn" type="button" onclick="goTab(\'shop\',13)">Buy points in the Shop</button></p></div>';
+    '<p style="margin-top:12px"><button class="btn" type="button" onclick="goTab(\'shop\',12)">Buy points in the Shop</button></p></div>';
   renderShopPoints();
 }
 async function claimLadderReward(key, btn){
@@ -4351,7 +4350,7 @@ function renderVideoSubmitGate(){
     return;
   }
   if (!myProfile) {
-    gate.innerHTML = '<p class="meta">Create your DAOS profile first — your card is your creator credit.</p><button class="btn" type="button" onclick="goTab(\'network\',10)">Create my profile</button>';
+    gate.innerHTML = '<p class="meta">Create your DAOS profile first — your card is your creator credit.</p><button class="btn" type="button" onclick="goTab(\'network\',9)">Create my profile</button>';
     return;
   }
   gate.innerHTML = '';
@@ -4639,7 +4638,7 @@ async function submitEvent(){
 function openBlogForm(){
   if (!paidGuard()) return;
   var tabs = document.querySelectorAll('#tabs button');
-  showTab('blog', tabs[6]);
+  showTab('blog', tabs[5]);
   showBlogFeed();
   var card = document.getElementById('blogFormCard');
   if (!card) return;
@@ -4745,7 +4744,7 @@ async function loadCommunityEvents(){
 function openSongForm(){
   if (!paidGuard()) return;
   var tabs = document.querySelectorAll('#tabs button');
-  showTab('music', tabs[7]);
+  showTab('music', tabs[6]);
   var card = document.getElementById('songFormCard');
   if (!card) return;
   var pay = document.getElementById('sgPayStep');
@@ -4912,7 +4911,13 @@ function toggleTheme(){
 document.addEventListener('deviceready', function(){ try { initAdIAP(); } catch (e) {} }, false);
 function showTab(id,btn){
   document.querySelectorAll('.tabpane').forEach(function(s){s.classList.toggle('active',s.id===id)});
-  document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('active',b===btn)});
+  /* Active tab button is derived from the tab id (Dec 13, 2026 fix):
+     callers passing a stale button index (Blog passed Music's) made the
+     tab bar shift to the wrong tab. The id is the source of truth. */
+  var _tabBtns=document.querySelectorAll('#tabs button'), _match=null;
+  _tabBtns.forEach(function(b){ if((b.getAttribute('onclick')||'').indexOf("showTab('"+id+"'")===0) _match=b; });
+  if(_match) btn=_match;
+  _tabBtns.forEach(function(b){b.classList.toggle('active',b===btn)});
   /* Shareable section links (Dec 7, 2026): keep the URL on the current
      section so it can be copied/shared. replaceState does not fire
      hashchange, so the tab is not double-handled. Deep-link hashes stay
@@ -4960,7 +4965,6 @@ function blogPostBySlug(slug){
   return null;
 }
 function renderBlogFeed(){
-  if(typeof renderFeaturedMartialArtists==='function')renderFeaturedMartialArtists('blogFeaturedArtists');
   var feed=document.getElementById('blogFeed');
   if(!feed)return;
   if(!BLOG_POSTS.length){feed.innerHTML='<div class="card"><p>No stories yet &mdash; check back soon.</p></div>';return;}
@@ -5336,7 +5340,7 @@ function renderMuseCardBox(){
 }
 function openDeepLink(){
   var h=window.location.hash||'';
-  var blogBtn=document.querySelectorAll('#tabs button')[6];
+  var blogBtn=document.querySelectorAll('#tabs button')[5];
   if(h==='#blog'){showTab('blog',blogBtn);return;}
   if(h==='#fighters'){showTab('fighters',document.querySelectorAll('#tabs button')[8]);loadFighters();return;}
   if(h==='#network'){showTab('network',document.querySelectorAll('#tabs button')[9]);return;}
