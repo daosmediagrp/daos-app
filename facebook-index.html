@@ -583,6 +583,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
   <div class="card"><h3>Party Vault</h3><p>Photos &amp; videos from DAOS events, shot by DAOS photographers. Find yours, buy it, download the full-size original. Photos $10 &middot; Videos $25 (DAOS Points).</p><div id="vaultUploadBox"></div><div id="vaultOptInBox"></div><p id="vaultMsg" class="meta"></p><div id="vaultGrid"></div><div id="vaultMine"></div><p class="meta" style="margin-top:14px">More galleries: <a href="https://deadlyartofsurvival.com/pages/party-vault" target="_blank" rel="noopener">deadlyartofsurvival.com</a></p></div>
 </section>
 <section id="blog" class="tabpane">
+  <div class="card"><h3>Featured Martial Artists</h3><p class="meta">Every artist DAOS features on the blog is kept here as a featured martial artist.</p><div id="blogFeaturedArtists" class="fighter-grid"></div></div>
   <div id="blogFeed"></div>
   <div id="blogPost" style="display:none"></div>
   <div class="card" id="blogFormCard" style="display:none">
@@ -2102,8 +2103,8 @@ function featuredMartialArtists(){
   }
   return list;
 }
-function renderFeaturedMartialArtists(){
-  var box = document.getElementById('featuredMartialArtists');
+function renderFeaturedMartialArtists(boxId){
+  var box = document.getElementById(boxId || 'featuredMartialArtists');
   if (!box) return;
   box.innerHTML = featuredMartialArtists().map(function(a, i){
     var external = /^https?:\/\//.test(a.blog);
@@ -4959,6 +4960,7 @@ function blogPostBySlug(slug){
   return null;
 }
 function renderBlogFeed(){
+  if(typeof renderFeaturedMartialArtists==='function')renderFeaturedMartialArtists('blogFeaturedArtists');
   var feed=document.getElementById('blogFeed');
   if(!feed)return;
   if(!BLOG_POSTS.length){feed.innerHTML='<div class="card"><p>No stories yet &mdash; check back soon.</p></div>';return;}
