@@ -527,9 +527,10 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
   </div>
 </section>
 <section id="events" class="tabpane">
-  <div class="hero"><h1>DAOS <span>PARTY</span></h1><p style="color:#fff;font-weight:bold">Saturday, December 5, 2026 &middot; 5:00 PM &ndash; 10:00 PM<br>Row House, 2128 Frederick Douglass Blvd, Harlem, NYC</p><p id="partyCountdown" style="color:#fff;font-weight:bold;font-size:18px"></p><a class="btn white" href="https://deadlyartofsurvival.com/products/daos-party">Tickets</a><a class="btn dark" href="https://www.bandsintown.com/e/109105174-jake-northfadollare-at-row-house">Bandsintown</a> <button class="btn dark" type="button" onclick="downloadPartyICS()">Add to calendar</button></div>
+  <div class="hero"><h1>DAOS <span>CON 7</span></h1><p style="color:#fff;font-weight:bold">Sunday, March 7, 2027 &middot; Time TBA<br>Row House, 2128 Frederick Douglass Blvd, Harlem, NYC</p><p style="color:#fff">The main event. Martial arts, music and culture &mdash; live, in Harlem. Seminars, special guests, vendors and more.</p><p id="conCountdown" style="color:#fff;font-weight:bold;font-size:18px"></p><a class="btn white" href="https://deadlyartofsurvival.com/products/daos-con-7-tba-payment-also-accepted-at-door">Tickets</a> <button class="btn dark" type="button" onclick="downloadConICS()">Add to calendar</button></div>
+  <div class="hero"><h1>DAOS <span>PARTY</span></h1><p style="color:#fff;font-weight:bold">Saturday, December 5, 2026 &middot; 5:00 PM &ndash; 10:00 PM<br>Row House, 2128 Frederick Douglass Blvd, Harlem, NYC</p><p style="color:#fff">The official pre-party to DAOS CON 7 &mdash; Harlem showed up. See you March 7.</p><a class="btn white" href="https://deadlyartofsurvival.com/products/daos-party">Tickets</a><a class="btn dark" href="https://www.bandsintown.com/e/109105174-jake-northfadollare-at-row-house">Bandsintown</a> <button class="btn dark" type="button" onclick="downloadPartyICS()">Add to calendar</button></div>
   <div class="card"><h3>RSVP — DAOS Party</h3><p>Going? Tell us you're in — tickets are still required via the link above, and this RSVP helps us plan the room.</p><p id="rsvpCount" class="meta"></p><form onsubmit="return submitRSVP(event, 'daos-party-2026-12-05')"><p><input id="rsvpName" type="text" placeholder="Your name" required style="width:100%;padding:11px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);margin-bottom:8px"><input id="rsvpEmail" type="email" placeholder="Email" required style="width:100%;padding:11px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);margin-bottom:8px"><input id="rsvpPhone" type="tel" placeholder="Phone (optional)" style="width:100%;padding:11px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);margin-bottom:8px"><input id="rsvpSize" type="number" min="1" max="20" value="1" aria-label="Party size" style="width:100%;padding:11px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);margin-bottom:8px"></p><button class="btn" type="submit">Send RSVP</button></form><p id="rsvpDone" class="meta" style="display:none">You're on the list — see you Dec 5 in Harlem. Don't forget your ticket above.</p><p id="rsvpError" class="meta" style="display:none;color:#ff6b6b"></p></div>
-  <div class="card"><h3>DAOS CON</h3><p>The DAOS Party is the official pre-party to DAOS CON.</p></div>
+  <div class="card"><h3>DAOS CON 7 &mdash; Sunday, March 7, 2027</h3><p>Row House, 2128 Frederick Douglass Blvd, Harlem, NYC. The DAOS Party was the official pre-party &mdash; CON 7 is the main event.</p><a class="btn" href="https://deadlyartofsurvival.com/products/daos-con-7-tba-payment-also-accepted-at-door">Get CON 7 tickets</a> <button class="btn dark" type="button" onclick="downloadConICS()">Add to calendar</button></div>
   <div class="card">
     <h3>Post your event</h3>
     <p>Got an event, seminar, or tournament? List it here for the DAOS community &mdash; <strong>5 Pts or $5</strong> per listing. It goes live after DAOS review.</p>
@@ -4774,17 +4775,21 @@ refreshAuth();
 </script>
 <script>
 function updatePartyCountdown(){
-  var el=document.getElementById('partyCountdown'); if(!el) return;
-  var target=new Date('2026-12-05T17:00:00-05:00').getTime();
+  var el=document.getElementById('conCountdown'); if(!el) return;
+  var target=new Date('2027-03-07T00:00:00-05:00').getTime();
   var diff=target-Date.now();
-  if(diff<=0){el.textContent='The DAOS Party is on!';return;}
+  if(diff<=0){el.textContent='DAOS CON 7 is on!';return;}
   var d=Math.floor(diff/86400000),h=Math.floor(diff/3600000)%24,m=Math.floor(diff/60000)%60;
-  el.textContent=d+' days, '+h+' hours, '+m+' minutes to go';
+  el.textContent=d+' days, '+h+' hours, '+m+' minutes to DAOS CON 7';
 }
 updatePartyCountdown(); setInterval(updatePartyCountdown,60000);
 function downloadPartyICS(){
   var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DAOS//DAOS Party//EN','BEGIN:VEVENT','UID:daos-party-2026@daosmedia.com','DTSTAMP:20261104T000000Z','DTSTART:20261205T220000Z','DTEND:20261206T030000Z','SUMMARY:DAOS Party','LOCATION:Row House\\, 2128 Frederick Douglass Blvd\\, Harlem\\, NYC','DESCRIPTION:The official pre-party to DAOS CON. Tickets: https://deadlyartofsurvival.com/products/daos-party','END:VEVENT','END:VCALENDAR'].join('\r\n');
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='daos-party-dec-5-2026.ics'; a.click();
+}
+function downloadConICS(){
+  var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//DAOS//DAOS CON 7//EN','BEGIN:VEVENT','UID:daos-con-7-2027@daosmedia.com','DTSTAMP:20261212T000000Z','DTSTART;VALUE=DATE:20270307','DTEND;VALUE=DATE:20270308','SUMMARY:DAOS CON 7','LOCATION:Row House\\, 2128 Frederick Douglass Blvd\\, Harlem\\, NYC','DESCRIPTION:DAOS CON 7 — martial arts, music and culture live in Harlem. Time TBA. Tickets: https://deadlyartofsurvival.com/products/daos-con-7-tba-payment-also-accepted-at-door','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='daos-con-7-mar-7-2027.ics'; a.click();
 }
 var RSVP_PARTY_SLUG='daos-party-2026-12-05';
 var RSVP_TICKET_URL='https://deadlyartofsurvival.com/products/daos-party';
