@@ -432,6 +432,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
     <p>Martial arts, music &amp; culture &mdash; members only. Log in or create your free account to join the community.</p>
     <input id="gateEmail" class="ginput" type="email" placeholder="Email" autocomplete="email">
     <input id="gatePass" class="ginput" type="password" placeholder="Password" autocomplete="current-password">
+    <label style="display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 0 12px;text-align:left;cursor:pointer"><input type="checkbox" id="gateKeep" checked style="width:18px;height:18px;accent-color:#E10600"> Keep me logged in</label>
     <button class="btn" type="button" onclick="gateAuth('signin')" style="width:100%">Log in</button>
     <button class="btn ghost" type="button" onclick="gateAuth('signup')" style="width:100%">Create account</button>
     <p class="meta" style="margin-top:10px"><a href="#" onclick="gateForgot();return false" style="color:#E10600;font-weight:700">Forgot your password?</a></p>
@@ -498,7 +499,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ if(!localStorage.
   <div class="card" id="welcomeCard" style="display:none"><h3>Welcome to DAOS</h3><p>Vote for your martial artist, get your DAOS card, and join us Dec 5 in Harlem for the DAOS Party.</p><button class="btn" type="button" onclick="try{localStorage.setItem('daos-welcome-seen','1')}catch(e){};goTab('fighters',8)">Vote for a martial artist</button> <button class="btn dark" type="button" onclick="try{localStorage.setItem('daos-welcome-seen','1')}catch(e){};goTab('events',1)">Dec 5 Party</button> <button class="btn dark" type="button" onclick="this.parentElement.style.display='none';try{localStorage.setItem('daos-welcome-seen','1')}catch(e){}">Got it</button></div>
   <div class="card" id="rankHero"><h3>&#129351; Top martial artists this week</h3><div id="rankHeroBody"><p class="meta">Loading rankings&hellip;</p></div></div>
   <div class="card setupcard" id="profileSetupCard" style="display:none"><h3>Welcome &mdash; set up your profile</h3><p>Create your profile so people can find you, follow you, and see your posts. Add your name, a short bio, and a photo or logo.</p><button class="btn" type="button" onclick="goTab('network',9)">Create my profile</button></div>
-  <div class="members-bubble-overlay" id="authModal" onclick="closeAuthModal()"><div class="members-bubble" onclick="event.stopPropagation()"><div id="authTitle">DAOS members log in</div><p id="authNote" style="font-weight:normal;font-size:14px;color:#555">Members only — log in to continue.</p><input id="authEmail" type="email" placeholder="Email" style="width:100%;padding:11px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px"><input id="authPass" type="password" placeholder="Password" style="width:100%;padding:11px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px"><input id="authPhone" type="tel" placeholder="Phone number (required to sign up)" style="width:100%;padding:11px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px"><label style="display:block;font-weight:normal;font-size:13px;color:#555;margin-bottom:4px;text-align:left"><input type="checkbox" id="authEmailOpt"> Email me DAOS updates, drops, and event news</label><label style="display:block;font-weight:normal;font-size:13px;color:#555;margin-bottom:8px;text-align:left"><input type="checkbox" id="authSmsOpt"> Text me DAOS updates (msg &amp; data rates may apply)</label><button type="button" onclick="authSignIn()">Log in</button> <button type="button" onclick="authSignUp()">Sign up</button><p style="margin:10px 0 0"><a href="#" onclick="authForgot();return false" style="font-size:13px;color:#E10600;font-weight:700">Forgot your password?</a></p><p id="authMsg" style="font-weight:normal;font-size:13px;color:#555"></p></div></div>
+  <div class="members-bubble-overlay" id="authModal" onclick="closeAuthModal()"><div class="members-bubble" onclick="event.stopPropagation()"><div id="authTitle">DAOS members log in</div><p id="authNote" style="font-weight:normal;font-size:14px;color:#555">Members only — log in to continue.</p><input id="authEmail" type="email" placeholder="Email" style="width:100%;padding:11px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px"><input id="authPass" type="password" placeholder="Password" style="width:100%;padding:11px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px"><input id="authPhone" type="tel" placeholder="Phone number (required to sign up)" style="width:100%;padding:11px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px"><label style="display:block;font-weight:normal;font-size:13px;color:#555;margin-bottom:4px;text-align:left"><input type="checkbox" id="authEmailOpt"> Email me DAOS updates, drops, and event news</label><label style="display:block;font-weight:normal;font-size:13px;color:#555;margin-bottom:8px;text-align:left"><input type="checkbox" id="authSmsOpt"> Text me DAOS updates (msg &amp; data rates may apply)</label><label style="display:block;font-weight:normal;font-size:14px;color:#555;margin-bottom:10px;text-align:left;cursor:pointer"><input type="checkbox" id="authKeep" checked style="width:16px;height:16px;accent-color:#E10600;vertical-align:-2px"> Keep me logged in</label><button type="button" onclick="authSignIn()">Log in</button> <button type="button" onclick="authSignUp()">Sign up</button><p style="margin:10px 0 0"><a href="#" onclick="authForgot();return false" style="font-size:13px;color:#E10600;font-weight:700">Forgot your password?</a></p><p id="authMsg" style="font-weight:normal;font-size:13px;color:#555"></p></div></div>
   <div class="card" id="composerForm" style="display:none"><h3>Suggestion for DAOS</h3><textarea id="postText" rows="3" placeholder="Suggest something for DAOS — an event idea, someone to feature, a collab, a class…" style="width:100%;padding:11px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text)"></textarea><br><button class="btn" type="button" onclick="submitPost()">Send suggestion</button> <button class="btn dark" type="button" onclick="authSignOut()">Log out</button><p id="postMsg" class="meta"></p></div>
   <div id="memberFeed"></div>
   <script>/* First-click fix (Dec 13, 2026): Log in must work even before the main script at the bottom of this 2MB page has parsed. The main script redefines these when it loads. */
@@ -971,10 +972,27 @@ document.getElementById('daosCallForm').addEventListener('submit', function(e) {
 var SUPABASE_URL = 'https://hsgbmrtpwnyqkmfnveaz.supabase.co';
 var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzZ2JtcnRwd255cWttZm52ZWF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NDQ4NTcsImV4cCI6MjEwOTQyMDg1N30.UMb6rqV35IM16_Tu8HLDrrct0DNaDZdtIi29FsMe6fA';
 var supabaseClient = null;
+/* Keep me logged in (Jake, Dec 13, 2026): checked = session persists on
+   this device (localStorage, the default); unchecked = session-only
+   (sessionStorage, gone when the tab/app closes). */
+function daosKeepLoggedIn(){
+  try { return localStorage.getItem('daos-keep-logged-in') !== '0'; } catch(e) { return true; }
+}
+function daosMakeClient(){
+  return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { storage: daosKeepLoggedIn() ? window.localStorage : window.sessionStorage,
+            persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+}
+function daosApplyKeep(keep){
+  try { localStorage.setItem('daos-keep-logged-in', keep ? '1' : '0'); } catch(e) {}
+  if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) supabaseClient = daosMakeClient();
+}
 if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  supabaseClient = daosMakeClient();
 }
 function openAuthModal(){
+  var k = document.getElementById('authKeep'); if (k) k.checked = daosKeepLoggedIn();
   if (!supabaseClient) {
     document.getElementById('authMsg').textContent = 'Login is being connected — the Supabase project is not linked yet. The site stays public until then.';
   }
@@ -1059,6 +1077,7 @@ async function gateAuth(mode){
   var pw = document.getElementById('gatePass').value;
   if (!em || !pw) { if (msg) msg.textContent = 'Enter your email and password.'; return; }
   if (!supabaseClient) { if (msg) msg.textContent = 'Login is being connected — try again in a moment.'; return; }
+  daosApplyKeep(!!document.getElementById('gateKeep').checked);
   if (msg) msg.textContent = 'Working…';
   var res = mode === 'signup'
     ? await supabaseClient.auth.signUp({email: em, password: pw})
@@ -1135,6 +1154,7 @@ async function authSignIn(){
   var msg = document.getElementById('authMsg');
   if (!em || !pw) { msg.textContent = 'Enter your email and password.'; return; }
   if (!supabaseClient) { msg.textContent = 'Login is still connecting — tap Log in again in a second.'; return; }
+  daosApplyKeep(!!document.getElementById('authKeep').checked);
   msg.textContent = 'Logging in…';
   var res = await supabaseClient.auth.signInWithPassword({email: em, password: pw});
   document.getElementById('authMsg').textContent = res.error ? res.error.message : 'Logged in.';
