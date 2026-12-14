@@ -488,6 +488,41 @@
       /* ---------- Guest mode + simpler setup flow ---------- */
       html[data-guest="1"] .owner-only,
       html[data-guest="1"] .producer-only { display: none !important; }
+      /* Guests get one path only: audio interview, then it is sent
+         directly to DAOS. No video choice, question editing, advanced
+         recording switches, producer tools, saved library, playback
+         downloads, or article/export screen on the guest side. */
+      html[data-guest="1"] #savedCard,
+      html[data-guest="1"] #questionsEditor,
+      html[data-guest="1"] #voiceAdvanced,
+      html[data-guest="1"] #producerPanel,
+      html[data-guest="1"] .mode-label,
+      html[data-guest="1"] .mode-grid,
+      html[data-guest="1"] #playback,
+      html[data-guest="1"] #micTestPlayback,
+      html[data-guest="1"] #view-article { display: none !important; }
+      .sent-card { max-width: 720px; margin: 24px auto 0; text-align: center; padding: clamp(26px, 6vw, 46px); }
+      .sent-icon {
+        width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 50%;
+        display: grid; place-items: center; background: var(--accent); color: #fff;
+        font-family: "Barlow Condensed", sans-serif; font-size: 38px; font-weight: 700; line-height: 1;
+        box-shadow: 0 0 24px rgba(229, 9, 20, .42);
+      }
+      .sent-icon.sending { background: var(--surface-2); border: 3px solid var(--line); border-top-color: var(--accent-bright); box-shadow: none; animation: sent-spin .9s linear infinite; }
+      .sent-icon.failed { background: var(--surface-2); border: 2px solid var(--accent); color: var(--accent-bright); box-shadow: none; }
+      @keyframes sent-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .sent-icon.sending { animation: none; } }
+      .sent-title {
+        font-family: "Barlow Condensed", sans-serif; font-weight: 700; text-transform: uppercase;
+        font-size: clamp(32px, 6vw, 48px); line-height: 1; margin: 0 0 12px;
+      }
+      .sent-text { color: var(--ink-2); font-size: 17px; line-height: 1.55; max-width: 52ch; margin: 0 auto 22px; }
+      .sent-card .bar { margin-bottom: 12px; text-align: left; }
+      #sentBar { transition: none; }
+      .sent-status { font-weight: 700; margin: 0 0 16px; }
+      .sent-warning { text-align: left; margin: 0 0 20px; }
+      .sent-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+      .sent-actions .btn { min-width: 220px; min-height: 54px; font-size: 17px; }
       /* Setup reads top-to-bottom in the order a first-timer needs it:
          name, category, audio/video + sound check, big Start. Saved
          interviews and the producer/owner tools sit below the Start. */
@@ -604,7 +639,7 @@
       <nav class="steps" aria-label="Interview progress">
         <button class="step active" id="step1" type="button"><span class="n">1</span><span class="lbl">Set up</span></button>
         <button class="step" id="step2" type="button" disabled><span class="n">2</span><span class="lbl">Interview</span></button>
-        <button class="step" id="step3" type="button" disabled><span class="n">3</span><span class="lbl">Article</span></button>
+        <button class="step" id="step3" type="button" disabled><span class="n">3</span><span class="lbl" id="step3Label">Article</span></button>
       </nav>
 
       <!-- ============ VIEW: SETUP ============ -->
@@ -614,8 +649,8 @@
           <p class="lede" id="setupLede">Your DAOS Magazine interview, guided by an AI voice. Answer out loud, one question at a time — Interviewr records the whole thing, writes it up as an article, and gives you one file to download at the end.</p>
           <div class="how" aria-label="How it works">
             <div class="how-step"><span class="n">1</span><span><strong>Your name</strong><small>And pick your category below.</small></span></div>
-            <div class="how-step"><span class="n">2</span><span><strong>Audio or video</strong><small>Pick one, then check the sound.</small></span></div>
-            <div class="how-step"><span class="n">3</span><span><strong>Answer &amp; download</strong><small>The AI asks — you just talk.</small></span></div>
+            <div class="how-step"><span class="n">2</span><span><strong id="howStep2Title">Audio or video</strong><small id="howStep2Text">Pick one, then check the sound.</small></span></div>
+            <div class="how-step"><span class="n">3</span><span><strong id="howStep3Title">Answer &amp; download</strong><small id="howStep3Text">The AI asks — you just talk.</small></span></div>
           </div>
         </div>
 
@@ -667,11 +702,11 @@
           <h2 id="voiceTitle">Step 2 — Audio or video?</h2>
           <p class="sub" id="voiceSub">Pick one, choose the interviewer's voice, and run the sound check. Then tap Start below — it's hands-free from there.</p>
 
-          <label class="f">Interview type</label>
+          <label class="f mode-label">Interview type</label>
           <div class="mode-grid" role="radiogroup" aria-label="Interview type">
             <button class="mode-card" type="button" role="radio" aria-checked="false" data-mode="audio">
               <span class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></span>
-              <span><strong>Audio interview<span class="mode-tag">Selected</span></strong><small>Microphone only — camera stays off. You get one audio file, a transcript, and the article.</small></span>
+              <span><strong>Audio interview<span class="mode-tag">Selected</span></strong><small id="audioModeText">Microphone only — camera stays off. You get one audio file, a transcript, and the article.</small></span>
             </button>
             <button class="mode-card selected" type="button" role="radio" aria-checked="true" data-mode="video">
               <span class="m-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-3.5v11L15 14"/></svg></span>
@@ -971,7 +1006,7 @@
             <audio id="playback" controls class="hidden"></audio>
 
             <div class="field">
-              <label class="f" for="answerText">Answer transcript <small>— edit freely; this is what goes into the article</small></label>
+              <label class="f" for="answerText" id="answerLabel">Answer transcript <small>— edit freely; this is what goes into the article</small></label>
               <textarea id="answerText" rows="7" placeholder="The transcript appears here as the guest speaks…"></textarea>
             </div>
 
@@ -1197,6 +1232,26 @@
         </div>
       </section>
 
+      <!-- ============ VIEW: GUEST SENT TO DAOS ============ -->
+      <section id="view-sent" class="hidden">
+        <div class="card sent-card">
+          <div class="sent-icon sending" id="sentIcon" aria-hidden="true"></div>
+          <h1 class="sent-title" id="sentTitle">Sending your interview to DAOS</h1>
+          <p class="sent-text" id="sentText">Your audio interview and transcript are being sent directly to DAOS. Please keep this page open until you see the confirmation.</p>
+          <div class="bar" id="sentProgress" role="progressbar" aria-label="Sending progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <i id="sentBar"></i>
+          </div>
+          <p class="sent-status" id="sentStatus" aria-live="polite">Preparing your interview…</p>
+          <div class="note warn sent-warning" id="sentWarning">
+            <strong>Please don't close this page yet.</strong> Your interview is still only on this device until DAOS confirms it has been received.
+          </div>
+          <div class="sent-actions">
+            <button class="btn primary hidden" id="retrySendBtn" type="button">Retry sending to DAOS</button>
+            <button class="btn primary hidden" id="sentDoneBtn" type="button">Done</button>
+          </div>
+        </div>
+      </section>
+
     </div>
     <div class="toast" id="toast" role="status"></div>
 
@@ -1303,13 +1358,35 @@
       var settings = { autoAsk: true, autoRecord: true, fullRec: true, producer: true, recordConsent: true, loudClear: true, mode: "video", videoRec: true, camera: "user", videoFormat: "vertical", rate: 0.96, pitch: 1, toneRate: 1 };
       var selectedVoice = null;
       /* Guest mode (daosmedia.com / ?guest): the simple website version
-         sent to individuals. Owner-only and producer-only sections are
-         hidden by CSS before paint; this flag also keeps their files
-         out of a guest's .zip and switches the setup copy to plain
-         second-person steps. Jake's own version is unchanged. */
+         sent to individuals. Guests record audio only; when they finish,
+         the audio, transcript, and article are uploaded directly to
+         Jake's private Supabase project and the guest keeps no copy —
+         no downloads, package, saved library, or article screen.
+         Jake's own Muse version keeps every current feature. */
       var GUEST_MODE = document.documentElement.getAttribute("data-guest") === "1";
+      var SUPABASE_URL = "https://hsgbmrtpwnyqkmfnveaz.supabase.co";
+      var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzZ2JtcnRwd255cWttZm52ZWF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NDQ4NTcsImV4cCI6MjEwOTQyMDg1N30.UMb6rqV35IM16_Tu8HLDrrct0DNaDZdtIi29FsMe6fA";
+      var pendingGuestSubmission = null;
+      var guestSubmissionState = "idle"; /* idle | sending | failed | sent */
+      if (GUEST_MODE) {
+        settings.mode = "audio";
+        settings.videoRec = false;
+        settings.fullRec = true;
+        settings.loudClear = true;
+        settings.recordConsent = true;
+        settings.autoAsk = true;
+        settings.autoRecord = true;
+        settings.producer = false;
+        state.mode = "audio";
+      }
       function applyGuestCopy() {
         if (!GUEST_MODE) return;
+        $("step3Label").textContent = "Sent";
+        $("setupLede").textContent = "Your DAOS Magazine audio interview, guided by an AI voice. Answer out loud, one question at a time. When you finish, your interview is sent directly to DAOS.";
+        $("howStep2Title").textContent = "Sound check";
+        $("howStep2Text").textContent = "Choose the voice, then check your microphone.";
+        $("howStep3Title").textContent = "Answer & send";
+        $("howStep3Text").textContent = "The AI asks — you just talk. Sent directly to DAOS at the end.";
         $("guestCardTitle").textContent = "Step 1 — About you";
         $("guestCardSub").textContent = "Your name becomes the headline of your DAOS Magazine article.";
         $("guestNameLabel").textContent = "Your full name *";
@@ -1317,7 +1394,14 @@
         $("questionsTitle").textContent = "Pick your category";
         $("questionsSub").textContent = "Your questions load automatically. You'll hear them one at a time — just answer out loud.";
         $("qsetLabel").textContent = "I am a…";
-        $("voiceSub").textContent = "Pick one, choose the interviewer's voice, and run the sound check. Then tap Start below — the AI voice asks each question and you just talk.";
+        var blankOption = $("qset").querySelector('option[value="blank"]');
+        if (blankOption) blankOption.remove();
+        $("voiceTitle").textContent = "Step 2 — Sound check";
+        $("voiceSub").textContent = "This is an audio interview — your camera stays off. Choose the interviewer's voice and run the sound check. Then tap Start below — the AI voice asks each question and you just talk. Your interview is sent directly to DAOS when you finish.";
+        $("audioModeText").textContent = "Microphone only — camera stays off. Your interview is sent directly to DAOS.";
+        $("answerLabel").innerHTML = "Your answer <small>— edit it if needed before moving on</small>";
+        $("micTestPlayback").removeAttribute("controls");
+        setMode("audio");
       }
 
       /* ================= Helpers ================= */
@@ -1343,6 +1427,7 @@
         toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
       }
       function download(filename, blob) {
+        if (GUEST_MODE) { toast("Your interview is sent directly to DAOS."); return; }
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = filename;
@@ -1360,6 +1445,7 @@
          normal download. If sharing is unavailable or refused, fall
          back to the download link. */
       function saveInterviewFile(filename, blob) {
+        if (GUEST_MODE) { toast("Your interview is sent directly to DAOS."); return; }
         var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
         if (coarse && navigator.share && navigator.canShare) {
           try {
@@ -1421,7 +1507,8 @@
         var hint = $("startHint");
         if (hint) hint.textContent = !named
           ? "Step 1: enter " + (GUEST_MODE ? "your name" : "the guest's name") + " above to start."
-          : !hasQ ? "Add at least one question above."
+          : !hasQ ? (GUEST_MODE ? "Pick a category above to load your questions." : "Add at least one question above.")
+          : GUEST_MODE ? "Ready when you are — tap Start, answer out loud, and your interview will be sent directly to DAOS."
           : "Ready when you are — tap Start and answer out loud.";
       }
 
@@ -1438,6 +1525,7 @@
       document.querySelectorAll(".toggle[data-setting]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var key = btn.getAttribute("data-setting");
+          if (GUEST_MODE && ["autoAsk", "autoRecord", "fullRec", "loudClear", "recordConsent", "producer"].indexOf(key) > -1) return;
           settings[key] = !settings[key];
           btn.classList.toggle("on", settings[key]);
           btn.setAttribute("aria-pressed", settings[key] ? "true" : "false");
@@ -1451,6 +1539,15 @@
          way the AI voice asks, answers are transcribed, and the
          interview is saved automatically. */
       function setMode(mode) {
+        if (GUEST_MODE) {
+          mode = "audio";
+          settings.fullRec = true;
+          settings.loudClear = true;
+          settings.recordConsent = true;
+          settings.autoAsk = true;
+          settings.autoRecord = true;
+          settings.producer = false;
+        }
         settings.mode = mode === "audio" ? "audio" : "video";
         settings.videoRec = settings.mode === "video";
         if (!state.started) state.mode = settings.mode;
@@ -1462,19 +1559,25 @@
         $("videoOptions").classList.toggle("hidden", !settings.videoRec);
         $("cameraSel").disabled = !settings.videoRec;
         $("formatSel").disabled = !settings.videoRec;
-        $("fullRecTitle").textContent = settings.videoRec
+        $("fullRecTitle").textContent = GUEST_MODE
+          ? "Record the full interview audio for DAOS"
+          : settings.videoRec
           ? "Record the full conversation audio too"
           : "Record the full interview audio — one file";
-        $("fullRecSub").textContent = settings.videoRec
+        $("fullRecSub").textContent = GUEST_MODE
+          ? "One continuous audio recording of the whole interview, sent directly to DAOS with the transcript when you finish."
+          : settings.videoRec
           ? "One continuous audio recording of the whole interview, alongside the video, with chapter timestamps for each question."
           : "One continuous audio recording of the whole interview — one file — with chapter timestamps for each question.";
         $("startBtnTxt").textContent = GUEST_MODE
-          ? (settings.videoRec ? "Start my video interview" : "Start my audio interview")
+          ? "Start my audio interview"
           : (settings.videoRec ? "Start the video interview" : "Start the audio interview");
         $("testBtnTxt").textContent = settings.videoRec
           ? "Check voice, camera & microphone"
           : "Check voice & microphone";
-        var note = settings.videoRec
+        var note = GUEST_MODE
+          ? "<strong>Sent directly to DAOS:</strong> your camera stays off. When you finish, your audio interview and transcript are sent directly to DAOS. Please keep this page open until you see the confirmation."
+          : settings.videoRec
           ? "<strong>Private by design:</strong> recording and transcription happen on this device — nothing is uploaded. Download your interview at the end to keep it."
           : "<strong>Private by design:</strong> the camera stays off, and recording and transcription happen on this device — nothing is uploaded. Download your interview at the end to keep it.";
         if (typeof SR !== "undefined" && !SR) {
@@ -3196,6 +3299,7 @@
         toast("Titles and captions regenerated from the highlights.");
       });
       $("copyCaptionsBtn").addEventListener("click", function () {
+        if (GUEST_MODE) { toast("Your interview is sent directly to DAOS."); return; }
         var text = $("contentCaptions").value;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(
@@ -3215,22 +3319,33 @@
       });
 
       /* ================= View switching ================= */
-      var views = { setup: $("view-setup"), interview: $("view-interview"), article: $("view-article") };
+      var views = { setup: $("view-setup"), interview: $("view-interview"), article: $("view-article"), sent: $("view-sent") };
       var steps = [$("step1"), $("step2"), $("step3")];
       function show(view) {
+        if (GUEST_MODE && view === "article") view = "sent";
         Object.keys(views).forEach(function (k) { views[k].classList.toggle("hidden", k !== view); });
         var idx = view === "setup" ? 0 : view === "interview" ? 1 : 2;
+        var guestLocked = GUEST_MODE && guestSubmissionState !== "idle";
         steps.forEach(function (s, i) {
           s.classList.toggle("active", i === idx);
           s.classList.toggle("done", i < idx);
-          if (i > 0) s.disabled = !state.started;
+          s.disabled = guestLocked || (i > 0 && !state.started);
           s.querySelector(".n").textContent = i < idx ? "✓" : String(i + 1);
         });
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-      steps[0].addEventListener("click", function () { if (state.started) { pauseConversation(); show("setup"); } });
-      steps[1].addEventListener("click", function () { if (state.started) show("interview"); });
-      steps[2].addEventListener("click", function () { if (state.started) finishInterview(false); });
+      steps[0].addEventListener("click", function () {
+        if (GUEST_MODE && guestSubmissionState !== "idle") return;
+        if (state.started) { pauseConversation(); show("setup"); }
+      });
+      steps[1].addEventListener("click", function () {
+        if (GUEST_MODE && guestSubmissionState !== "idle") return;
+        if (state.started) show("interview");
+      });
+      steps[2].addEventListener("click", function () {
+        if (GUEST_MODE && guestSubmissionState !== "idle") { show("sent"); return; }
+        if (state.started) finishInterview(false);
+      });
 
       /* ================= Interview ================= */
       var answerRecorder = null, chunks = [], recItem = null, recAnswerText = "", answerTrack = null;
@@ -3255,11 +3370,18 @@
 
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
       if (!SR) {
-        $("mic-note").innerHTML = "<strong>Heads up:</strong> this browser doesn't support live transcription (Chrome works best). You can still record audio and type or dictate answers into the transcript box with your keyboard's dictation key.";
+        $("mic-note").innerHTML = GUEST_MODE
+          ? "<strong>Sent directly to DAOS:</strong> your camera stays off, and your audio interview is sent directly to DAOS when you finish. <strong>Heads up:</strong> this browser doesn't support live transcription (Chrome works best) — you can type or dictate answers with your keyboard's dictation key. Please keep this page open until you see the confirmation."
+          : "<strong>Heads up:</strong> this browser doesn't support live transcription (Chrome works best). You can still record audio and type or dictate answers into the transcript box with your keyboard's dictation key.";
         $("mic-note").classList.add("warn");
       }
 
       $("startBtn").addEventListener("click", function () {
+        if (GUEST_MODE && guestSubmissionState !== "idle") {
+          show("sent");
+          toast(guestSubmissionState === "sent" ? "Your interview has been sent to DAOS." : "Please finish sending this interview to DAOS first.");
+          return;
+        }
         primeMicChain();
         var guestName = $("guestName").value.trim();
         /* A fresh interview (first one, a new guest, or after finishing
@@ -3290,6 +3412,7 @@
         renderRights();
       }
       function beginInterview(fresh) {
+        if (GUEST_MODE) setMode("audio");
         var qsel = $("qset");
         var newGuestName = $("guestName").value.trim();
         /* Research and rights entered in setup belong to the guest
@@ -3342,12 +3465,14 @@
           syncSaved();
           if (conversationPaused) return;
           if (settings.autoAsk && "speechSynthesis" in window) {
-            setConvStatus("AI voice is welcoming your guest…", "speaking");
+            setConvStatus(GUEST_MODE ? "AI voice is welcoming you…" : "AI voice is welcoming your guest…", "speaking");
             var n = state.questions.length;
             speakText(
               "Welcome, " + (state.guest.name.split(/\s+/)[0] || state.guest.name) +
               ". I'm your DAOS Magazine interviewer. I'll ask you " + n + (n === 1 ? " question" : " questions") +
-              ", one at a time. Just answer after each one, in your own words. Let's begin.",
+              ", one at a time. Just answer after each one, in your own words." +
+              (GUEST_MODE ? " When we finish, your interview is sent directly to DAOS." : "") +
+              " Let's begin.",
               function () { if (!conversationPaused) askQuestion(0); }
             );
           } else {
@@ -3372,14 +3497,20 @@
         $("answerText").value = item.answer || "";
         $("recTimer").textContent = item.duration ? fmtTime(item.duration) : "0:00";
         $("recStatus").textContent = item.audioBlob
-          ? "Recording saved for this question. Record again to replace it, or edit the transcript."
+          ? (GUEST_MODE
+              ? "Answer recorded. Record again to replace it, or edit your answer below."
+              : "Recording saved for this question. Record again to replace it, or edit the transcript.")
           : settings.autoAsk
             ? "The AI voice asks the question, then recording starts on its own. Tap Done when the answer is finished — or type it below."
-            : "Tap record, let the guest answer, then tap Done. Or type the answer below.";
+            : GUEST_MODE
+              ? "Tap record, answer out loud, then tap Done. Or type your answer below."
+              : "Tap record, let the guest answer, then tap Done. Or type the answer below.";
         var pb = $("playback");
-        if (item.audioUrl) { pb.src = item.audioUrl; pb.volume = 1; pb.classList.remove("hidden"); }
+        if (!GUEST_MODE && item.audioUrl) { pb.src = item.audioUrl; pb.volume = 1; pb.classList.remove("hidden"); }
         else { pb.removeAttribute("src"); pb.classList.add("hidden"); }
-        $("nextBtn").textContent = i === total - 1 ? "Done — finish interview" : "Done — next question";
+        $("nextBtn").textContent = i === total - 1
+          ? (GUEST_MODE ? "Done — send to DAOS" : "Done — finish interview")
+          : "Done — next question";
         $("prevBtn").disabled = i === 0;
         renderSideList();
         renderProducer();
@@ -3641,6 +3772,7 @@
 
       /* ---- Finish: closing line, stop the conversation recording, build ---- */
       function finishInterview(withClosing) {
+        if (GUEST_MODE && guestSubmissionState !== "idle") { show("sent"); return; }
         saveCurrent(false);
         cancelSpeech();
         stopRecording();
@@ -3667,6 +3799,12 @@
             /* Flag numeric and superlative claims for verification
                before anything publishes. */
             scanClaims(true);
+            if (GUEST_MODE) {
+              guestSubmissionState = "sending";
+              show("sent");
+              sendGuestSubmission();
+              return;
+            }
             buildArticle(); /* fills the article, then syncSaved marks it finished */
             show("article");
             toast(state.savedDeleted
@@ -3679,11 +3817,309 @@
           setConvStatus("Wrapping up…", "speaking");
           speakText(
             "That was the last question. Thank you, " + (state.guest.name.split(/\s+/)[0] || state.guest.name) +
-            ", for sitting down with DAOS Magazine. I'm building your article now.",
+            ", for sitting down with DAOS Magazine. " +
+            (GUEST_MODE ? "I'm sending your interview directly to DAOS now." : "I'm building your article now."),
             go
           );
         } else go();
       }
+
+      /* ---- Guest submission: audio + transcript go only to DAOS ----
+         The guest finish screen never shows the article or transcript
+         for saving. It uploads the one-file audio to Jake's private
+         Supabase storage bucket, inserts the transcript/article row,
+         and only then clears the local copy. If either step fails, the
+         interview stays in memory on this device and Retry resumes
+         from the step that did not finish. */
+      function makeSubmissionId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        var bytes = new Uint8Array(16);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+        else for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        var hex = Array.prototype.map.call(bytes, function (b) {
+          return b.toString(16).padStart(2, "0");
+        }).join("");
+        return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) +
+          "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+      }
+      function setGuestSendUI(stage, status, pct, guestFirstName) {
+        var icon = $("sentIcon");
+        icon.className = "sent-icon" + (stage === "sending" ? " sending" : stage === "failed" ? " failed" : "");
+        icon.textContent = stage === "sent" ? "✓" : stage === "failed" ? "!" : "";
+        $("sentTitle").textContent = stage === "sent"
+          ? "Sent to DAOS — thank you"
+          : stage === "failed"
+            ? "Your interview hasn't sent yet"
+            : "Sending your interview to DAOS";
+        $("sentText").textContent = stage === "sent"
+          ? "Thank you" + (guestFirstName ? ", " + guestFirstName : "") +
+            ". Your interview has been sent directly to DAOS. You can close this page now."
+          : stage === "failed"
+            ? "Check your connection, then tap Retry. Your interview is still on this device for now — please don't close this page until it sends."
+            : "Your audio interview and transcript are being sent directly to DAOS. Please keep this page open until you see the confirmation.";
+        $("sentWarning").classList.toggle("hidden", stage === "sent");
+        $("sentWarning").innerHTML = stage === "failed"
+          ? "<strong>Please don't close this page yet.</strong> DAOS has not confirmed receipt, and closing now could lose the interview."
+          : "<strong>Please don't close this page yet.</strong> Your interview is still only on this device until DAOS confirms it has been received.";
+        $("retrySendBtn").classList.toggle("hidden", stage !== "failed");
+        $("sentDoneBtn").classList.toggle("hidden", stage !== "sent");
+        var value = Math.max(0, Math.min(100, Math.round(pct || 0)));
+        $("sentBar").style.width = value + "%";
+        $("sentProgress").setAttribute("aria-valuenow", String(value));
+        $("sentStatus").textContent = status || "";
+      }
+      function questionChapterTimes(index) {
+        var start = null;
+        chapters.forEach(function (ch) {
+          var m = String(ch.label || "").match(/^Question (\d+):/);
+          if (m && parseInt(m[1], 10) === index + 1) start = ch.t;
+        });
+        if (start == null) return { start: null, end: null };
+        var end = sessionDuration || null;
+        chapters.forEach(function (ch) {
+          if (ch.t > start && (end == null || ch.t < end)) end = ch.t;
+        });
+        return { start: start, end: end };
+      }
+      function prepareGuestSubmission() {
+        if (pendingGuestSubmission) return pendingGuestSubmission;
+        if (!$("artHeadline").value) $("artHeadline").value = defaultHeadline();
+        if (!$("artDek").value) $("artDek").value = defaultDek();
+        if (!$("artIntro").value) $("artIntro").value = defaultIntro();
+        if (!$("artOutro").value) $("artOutro").value = defaultOutro();
+
+        var submissionId = makeSubmissionId();
+        var audioBlob = sessionBlob || null;
+        var audioFilename = audioBlob
+          ? slugify(state.guest.name) + "." + audioExt(audioBlob)
+          : null;
+        var audioPath = audioBlob ? submissionId + "/" + audioFilename : null;
+        var consentItem = state.questions.filter(function (x) {
+          return /agree to be recorded/i.test(x.q);
+        })[0] || null;
+        var articleMeta = {
+          headline: $("artHeadline").value,
+          dek: $("artDek").value,
+          intro: $("artIntro").value,
+          outro: $("artOutro").value
+        };
+        var payload = {
+          submission_id: submissionId,
+          source: "interviewr-guest",
+          submitted_at: new Date().toISOString(),
+          mode: "audio",
+          guest: {
+            name: state.guest.name,
+            org: state.guest.org,
+            category: state.guest.category
+          },
+          duration_seconds: sessionDuration || 0,
+          audio: audioBlob ? {
+            path: audioPath,
+            filename: audioFilename,
+            mime_type: audioBlob.type || "application/octet-stream",
+            size_bytes: audioBlob.size,
+            duration_seconds: sessionDuration || 0
+          } : null,
+          audio_missing: !audioBlob,
+          answers: state.questions.map(function (item, i) {
+            var times = questionChapterTimes(i);
+            return {
+              index: i + 1,
+              question: item.q,
+              answer: item.answer || "",
+              skipped: !!item.skipped,
+              follow_up: !!item.followUp,
+              duration_seconds: item.duration || 0,
+              chapter_start_seconds: times.start,
+              chapter_end_seconds: times.end
+            };
+          }),
+          chapters: chapters.map(function (ch) { return { t: ch.t, label: ch.label }; }),
+          consent: {
+            question: consentItem ? consentItem.q : "",
+            answer: consentItem ? consentItem.answer : "",
+            status: state.rights.consent,
+            release_status: state.rights.release
+          },
+          rights: JSON.parse(JSON.stringify(state.rights)),
+          release_record: releaseText(),
+          claims: JSON.parse(JSON.stringify(state.intel.claims || [])),
+          article: articleMeta,
+          photo_captions: articlePhotos.map(function (photo, i) {
+            return {
+              filename: photoFilename(i),
+              caption: photo.caption || "",
+              cover: i === 0
+            };
+          })
+        };
+        var pending = {
+          id: submissionId,
+          guestFirstName: state.guest.name.split(/\s+/)[0] || state.guest.name,
+          audioBlob: audioBlob,
+          audioPath: audioPath,
+          audioUploaded: !audioBlob,
+          rowInserted: false,
+          row: {
+            guest_name: state.guest.name,
+            category: state.guest.category,
+            title: articleMeta.headline,
+            transcript: transcriptText(),
+            article: articlePlainText(),
+            audio_path: audioPath,
+            payload: payload
+          }
+        };
+        pendingGuestSubmission = pending;
+        /* The row now holds the only copy needed for sending. Clear
+           every visible transcript/article surface so the guest finish
+           screen cannot be used to save a copy. */
+        ["artHeadline", "artDek", "artIntro", "artOutro"].forEach(function (id) { $(id).value = ""; });
+        $("articlePaper").innerHTML = "";
+        $("answerText").value = "";
+        $("nowQ").textContent = "";
+        $("qlist-side").innerHTML = "";
+        $("playback").removeAttribute("src");
+        return pending;
+      }
+      function supabaseHeaders(extra) {
+        var headers = {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: "Bearer " + SUPABASE_ANON_KEY
+        };
+        Object.keys(extra || {}).forEach(function (key) { headers[key] = extra[key]; });
+        return headers;
+      }
+      function fetchWithTimeout(url, options, timeoutMs) {
+        if (!window.AbortController) return fetch(url, options);
+        var controller = new AbortController();
+        var opts = {};
+        Object.keys(options || {}).forEach(function (key) { opts[key] = options[key]; });
+        opts.signal = controller.signal;
+        var timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+        return fetch(url, opts).then(function (response) {
+          clearTimeout(timer);
+          return response;
+        }, function (err) {
+          clearTimeout(timer);
+          throw err;
+        });
+      }
+      async function uploadGuestAudio(pending) {
+        if (pending.audioUploaded) return;
+        setGuestSendUI("sending", "Uploading your audio interview to DAOS…", 55);
+        var encodedPath = pending.audioPath.split("/").map(encodeURIComponent).join("/");
+        var response = await fetchWithTimeout(
+          SUPABASE_URL + "/storage/v1/object/interviewr-submissions/" + encodedPath,
+          {
+            method: "POST",
+            headers: supabaseHeaders({
+              "Content-Type": (pending.audioBlob.type || "application/octet-stream").split(";")[0],
+              "Cache-Control": "3600",
+              "x-upsert": "false"
+            }),
+            body: pending.audioBlob
+          },
+          300000
+        );
+        if (!response.ok) {
+          var errorText = await response.text().catch(function () { return ""; });
+          /* A retry after a lost response can meet the file it already
+             uploaded. That object is the submission audio, so continue
+             to the row instead of trapping the guest on Retry. */
+          if (!(response.status === 409 && /already exists|duplicate/i.test(errorText))) {
+            throw new Error("Audio upload failed (" + response.status + "): " + errorText);
+          }
+        }
+        pending.audioUploaded = true;
+      }
+      async function insertGuestSubmission(pending) {
+        if (pending.rowInserted) return;
+        setGuestSendUI("sending", "Sending your transcript and article to DAOS…", 84);
+        var response = await fetchWithTimeout(
+          SUPABASE_URL + "/rest/v1/interviewr_submissions",
+          {
+            method: "POST",
+            headers: supabaseHeaders({
+              "Content-Type": "application/json",
+              Prefer: "return=minimal"
+            }),
+            body: JSON.stringify(pending.row)
+          },
+          60000
+        );
+        if (!response.ok) {
+          var errorText = await response.text().catch(function () { return ""; });
+          if (!(response.status === 409 && /23505|duplicate key|already exists/i.test(errorText))) {
+            throw new Error("Submission insert failed (" + response.status + "): " + errorText);
+          }
+        }
+        pending.rowInserted = true;
+      }
+      function clearGuestLocalCopyAfterSent() {
+        pendingGuestSubmission = null;
+        var savedId = state.savedId;
+        if (savedId) {
+          savedInterviews = savedInterviews.filter(function (entry) { return entry.id !== savedId; });
+        }
+        resetCurrentInterview();
+        state = {
+          guest: { name: "", org: "", category: "" },
+          questions: [], current: 0, recording: false, started: false,
+          mode: "audio", savedId: null, finished: false,
+          intel: blankIntel(), rights: blankRights(), links: blankLinks(),
+          content: { titles: "", captions: "" }
+        };
+        clearWorkspace();
+        $("guestName").value = "";
+        $("guestOrg").value = "";
+        $("answerText").value = "";
+        $("nowQ").textContent = "";
+        $("qlist-side").innerHTML = "";
+        $("playback").removeAttribute("src");
+        $("articlePaper").innerHTML = "";
+        loadSet($("qset").value);
+        validateSetup();
+        renderSavedList();
+        updateSavedBanner();
+      }
+      async function sendGuestSubmission() {
+        if (!GUEST_MODE || guestSubmissionState === "sent") return;
+        guestSubmissionState = "sending";
+        show("sent");
+        setGuestSendUI("sending", "Preparing your audio and transcript…", 16);
+        try {
+          var pending = prepareGuestSubmission();
+          await uploadGuestAudio(pending);
+          await insertGuestSubmission(pending);
+          var guestFirstName = pending.guestFirstName;
+          guestSubmissionState = "sent";
+          setGuestSendUI("sent", "Sent to DAOS", 100, guestFirstName);
+          clearGuestLocalCopyAfterSent();
+          show("sent");
+        } catch (err) {
+          guestSubmissionState = "failed";
+          var pct = pendingGuestSubmission && pendingGuestSubmission.audioUploaded ? 84 : 45;
+          setGuestSendUI("failed", "Couldn't send yet — check your connection and tap Retry.", pct);
+          show("sent");
+          if (window.console && console.error) console.error("Interviewr guest submission failed", err);
+        }
+      }
+      $("retrySendBtn").addEventListener("click", function () {
+        if (GUEST_MODE && guestSubmissionState === "failed") sendGuestSubmission();
+      });
+      $("sentDoneBtn").addEventListener("click", function () {
+        if (!GUEST_MODE || guestSubmissionState !== "sent") return;
+        guestSubmissionState = "idle";
+        show("setup");
+        validateSetup();
+      });
+      window.addEventListener("online", function () {
+        if (GUEST_MODE && guestSubmissionState === "failed") sendGuestSubmission();
+      });
 
       /* ---- Recording + live transcription ---- */
       function setRecUI(on) {
@@ -3978,13 +4414,17 @@
         return "";
       }
       function makeAudioRecorder(stream) {
-        /* A real bitrate, not the browser's whisper-quiet default. */
+        /* A real bitrate, not the browser's whisper-quiet default.
+           Guest submissions use 64 kbps mono speech audio so a long
+           interview stays under the free 50 MB upload cap; Jake's own
+           version keeps the fuller 160 kbps recording. */
+        var bitrate = GUEST_MODE ? 64000 : 160000;
         var mime = pickAudioMime();
-        var options = { audioBitsPerSecond: 160000 };
+        var options = { audioBitsPerSecond: bitrate };
         if (mime) options.mimeType = mime;
         try { return new MediaRecorder(stream, options); }
         catch (e) {
-          try { return new MediaRecorder(stream, { audioBitsPerSecond: 160000 }); }
+          try { return new MediaRecorder(stream, { audioBitsPerSecond: bitrate }); }
           catch (e2) { return new MediaRecorder(stream); }
         }
       }
@@ -4087,6 +4527,7 @@
 
       /* ---- Camera (for the one-file full-interview video) ---- */
       function ensureCamera() {
+        if (GUEST_MODE) return Promise.reject(new Error("guest-audio-only"));
         if (cameraStream && cameraStream.getVideoTracks().some(function (t) { return t.readyState === "live"; })) {
           return Promise.resolve(cameraStream);
         }
@@ -4171,7 +4612,7 @@
           var type = (sessionRecorder && sessionRecorder.mimeType) || "audio/webm";
           sessionBlob = new Blob(sessionChunks, { type: type });
           if (sessionUrl) URL.revokeObjectURL(sessionUrl);
-          sessionUrl = URL.createObjectURL(sessionBlob);
+          sessionUrl = GUEST_MODE ? null : URL.createObjectURL(sessionBlob);
           sessionDuration = dur;
         }
         sessionRecorder = null;
@@ -4235,7 +4676,7 @@
         return "";
       }
       function startVideoRecording() {
-        if (!settings.videoRec || videoRecorder || typeof MediaRecorder === "undefined") return Promise.resolve();
+        if (GUEST_MODE || !settings.videoRec || videoRecorder || typeof MediaRecorder === "undefined") return Promise.resolve();
         return Promise.all([ensureMic(), ensureCamera()]).then(function (streams) {
           if (!state.started || videoRecorder) return;
           var cam = streams[1];
@@ -4334,6 +4775,15 @@
          audio interview leads with the one audio file. */
       function renderVideo() { renderFullRecording(); }
       function renderFullRecording() {
+        if (GUEST_MODE) {
+          $("videoPlayback").removeAttribute("src");
+          $("sessionPlayback").removeAttribute("src");
+          $("dlVideoBtn").disabled = true;
+          $("dlSessionBtn").disabled = true;
+          $("dlChaptersBtn").disabled = true;
+          $("dlInterviewBtn").disabled = true;
+          return;
+        }
         var mode = state.mode || settings.mode;
         var hasVideo = !!videoBlob, hasAudio = !!sessionBlob;
         $("fullRecTitle2").textContent = hasVideo
@@ -4457,13 +4907,20 @@
           var type = (answerRecorder && answerRecorder.mimeType) || "audio/webm";
           item.audioBlob = new Blob(chunks, { type: type });
           if (item.audioUrl) URL.revokeObjectURL(item.audioUrl);
-          item.audioUrl = URL.createObjectURL(item.audioBlob);
+          item.audioUrl = GUEST_MODE ? null : URL.createObjectURL(item.audioBlob);
           item.duration = dur;
           if (item === state.questions[state.current]) {
             var pb = $("playback");
-            pb.src = item.audioUrl; pb.volume = 1;
-            pb.classList.remove("hidden");
-            $("recStatus").textContent = "Recording saved (" + fmtTime(dur) + "). Review the transcript, then tap Done to continue.";
+            if (!GUEST_MODE && item.audioUrl) {
+              pb.src = item.audioUrl; pb.volume = 1;
+              pb.classList.remove("hidden");
+            } else {
+              pb.removeAttribute("src");
+              pb.classList.add("hidden");
+            }
+            $("recStatus").textContent = GUEST_MODE
+              ? "Answer recorded (" + fmtTime(dur) + "). Check your answer below, then tap Done to continue."
+              : "Recording saved (" + fmtTime(dur) + "). Review the transcript, then tap Done to continue.";
           }
         }
         if (item && recAnswerText) item.answer = recAnswerText;
@@ -4545,6 +5002,7 @@
       }
 
       function renderArticle() {
+        if (GUEST_MODE) { $("articlePaper").innerHTML = ""; return; }
         var answered = answeredItems();
         var html = "";
         html += '<p class="kicker">DAOS Magazine · The Interview</p>';
@@ -4660,6 +5118,7 @@
       function renderAudioList() {
         var ul = $("audioList");
         ul.innerHTML = "";
+        if (GUEST_MODE) return;
         var any = false;
         state.questions.forEach(function (item, i) {
           if (!item.audioBlob) return;
@@ -4756,7 +5215,8 @@
         if (state.guest.org) lines.push("Company / Org: " + state.guest.org);
         lines.push("Date: " + todayStr());
         if (videoBlob) lines.push("Full interview video (one file): " + videoFilename() + " — " + fmtTime(videoDuration) + " (in the export package)");
-        if (sessionBlob) lines.push("Full interview audio (one file): " + fmtTime(sessionDuration) + " (audio file in the export package)");
+        if (sessionBlob) lines.push("Full interview audio (one file): " + fmtTime(sessionDuration) +
+          (GUEST_MODE ? " (submitted to DAOS)" : " (audio file in the export package)"));
         if (chapters.length) {
           lines.push("Chapters:");
           chapters.forEach(function (ch) { lines.push("  " + fmtChapter(ch.t) + " " + ch.label); });
@@ -4817,6 +5277,7 @@
       }
 
       $("copyBtn").addEventListener("click", function () {
+        if (GUEST_MODE) { toast("Your interview is sent directly to DAOS."); return; }
         var text = articlePlainText();
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () { toast("Article copied — paste it into the magazine layout."); },
@@ -4824,6 +5285,7 @@
         } else fallbackCopy(text);
       });
       function fallbackCopy(text) {
+        if (GUEST_MODE) { toast("Your interview is sent directly to DAOS."); return; }
         var ta = document.createElement("textarea");
         ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
         document.body.appendChild(ta); ta.select();
@@ -4843,6 +5305,7 @@
         download(slugify(state.guest.name) + "-transcript.txt", new Blob([transcriptText()], { type: "text/plain" }));
       });
       $("dlZipBtn").addEventListener("click", function () {
+        if (GUEST_MODE) { toast("Your interview is sent directly to DAOS."); return; }
         if (typeof JSZip === "undefined") {
           toast("Zip library didn't load — download the pieces individually instead.");
           return;
@@ -4888,6 +5351,7 @@
       });
 
       $("backToIvBtn").addEventListener("click", function () {
+        if (GUEST_MODE) { show("sent"); return; }
         state.finished = false;
         syncSaved();
         loadQuestion(state.current, { ask: false });
@@ -4898,6 +5362,7 @@
       /* New interview never deletes anything: the current interview is
          already in Saved interviews, so this just clears the stage. */
       $("newBtn").addEventListener("click", function () {
+        if (GUEST_MODE) { show("sent"); return; }
         function go() {
           resetCurrentInterview();
           state = {
@@ -4931,7 +5396,7 @@
       var armedDeleteId = null;
 
       function syncSaved() {
-        if (syncSuppressed || state.savedDeleted || !state.started || !state.guest.name) return;
+        if (GUEST_MODE || syncSuppressed || state.savedDeleted || !state.started || !state.guest.name) return;
         if (!state.savedId) state.savedId = "iv-" + Date.now() + "-" + (savedSeq++);
         var now = Date.now();
         var idx = -1;
@@ -5000,6 +5465,12 @@
       function renderSavedList() {
         var ul = $("savedList");
         if (!ul) return;
+        if (GUEST_MODE) {
+          ul.innerHTML = "";
+          $("savedCard").classList.add("hidden");
+          $("savedHint").textContent = "";
+          return;
+        }
         ul.innerHTML = "";
         var sorted = savedInterviews.slice().sort(function (a, b) { return b.updatedAt - a.updatedAt; });
         sorted.forEach(function (entry) {
@@ -5091,6 +5562,7 @@
       function updateSavedBanner() {
         var banner = $("savedBanner");
         if (!banner) return;
+        if (GUEST_MODE) { banner.classList.add("hidden"); return; }
         var entry = null;
         savedInterviews.forEach(function (e) { if (e.id === state.savedId) entry = e; });
         banner.classList.toggle("hidden", !entry);
@@ -5106,20 +5578,28 @@
          page closes or reloads while any interview is still only
          saved in here, so none is lost by accident. */
       function markPackageDownloaded() {
+        if (GUEST_MODE) return;
         savedInterviews.forEach(function (e) {
           if (e.id === state.savedId) e.downloaded = true;
         });
         renderSavedList();
       }
       window.addEventListener("beforeunload", function (ev) {
-        var unkept = savedInterviews.some(function (e) { return !e.downloaded; });
+        var guestUnsent = GUEST_MODE &&
+          (guestSubmissionState === "sending" || guestSubmissionState === "failed" ||
+            (state.started && guestSubmissionState !== "sent"));
+        var unkept = guestUnsent || savedInterviews.some(function (e) { return !e.downloaded; });
         if (unkept) {
           ev.preventDefault();
           ev.returnValue = "";
         }
       });
-      $("savedPkgBtn").addEventListener("click", function () { $("dlZipBtn").click(); });
+      $("savedPkgBtn").addEventListener("click", function () {
+        if (GUEST_MODE) { show("sent"); return; }
+        $("dlZipBtn").click();
+      });
       $("savedViewBtn").addEventListener("click", function () {
+        if (GUEST_MODE) { show("sent"); return; }
         show("setup");
         setTimeout(function () {
           var card = $("savedCard");
@@ -5142,6 +5622,7 @@
       }
 
       function openSaved(entry, downloadAfter) {
+        if (GUEST_MODE) { show("sent"); return; }
         function proceed() {
           /* Finalizing the current recording replaces its saved entry —
              re-fetch by id so we restore the fresh copy (with the
@@ -5619,7 +6100,26 @@
         "audio-or-video with sound check, and a large sticky Start",
         "button; question editing, recording options, and producer",
         "follow-ups are tucked into tap-to-open sections, and Saved",
-        "interviews appears only once an interview exists."
+        "interviews appears only once an interview exists.",
+        "",
+        "December 13, 2026, evening Eastern Time — creator's prompts,",
+        "verbatim:",
+        "\"We have to set it up where only I get the interview not them\"",
+        "\"Free — audio and transcript come only to me\"",
+        "Built the same day: the daosmedia.com guest version is now",
+        "audio-only on the free tier. The video option, guest downloads,",
+        ".zip package, saved-interviews library, and article/transcript",
+        "copy screen were removed for guests. When a guest finishes,",
+        "Interviewr uploads the one-file audio (64 kbps mono, loud-and-",
+        "clear chain) plus the transcript, article, answers with chapter",
+        "timestamps, and the recorded-consent/release record directly to",
+        "the creator's private Supabase storage and submissions table",
+        "through insert-only access. The guest sees upload progress and",
+        "a \"Sent to DAOS — thank you\" confirmation; if sending fails,",
+        "the interview stays on the device with a Retry button and a",
+        "do-not-close warning. After DAOS confirms receipt, the local",
+        "copy is cleared. The creator's own version keeps video, saved",
+        "interviews, downloads, and every producer/owner tool unchanged."
       ].join("\n");
 
       if (!GUEST_MODE) $("recordText").textContent = CREATION_RECORD;
@@ -5627,6 +6127,7 @@
         download("interviewr-creation-record.txt", new Blob([CREATION_RECORD], { type: "text/plain" }));
       });
       $("copyRecordBtn").addEventListener("click", function () {
+        if (GUEST_MODE) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(CREATION_RECORD).then(function () { toast("Creation record copied."); },
             function () { fallbackCopy(CREATION_RECORD); });
