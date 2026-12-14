@@ -27,6 +27,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
     <style>
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
 
@@ -110,16 +111,16 @@
       .card .sub { color: var(--ink-2); margin: 0 0 16px; font-size: 15px; }
       label.f { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
       label.f small { font-weight: 400; color: var(--ink-3); }
-      input[type="text"], select, textarea {
+      input[type="text"], input[type="email"], input[type="password"], select, textarea {
         width: 100%; border: 1px solid var(--line); border-radius: 12px;
         background: var(--surface-2); color: var(--ink);
         font: inherit; padding: 10px 12px;
       }
-      input[type="text"]:focus, select:focus, textarea:focus {
+      input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
         outline: 2px solid var(--accent-bright); outline-offset: 1px; border-color: transparent;
       }
       textarea { resize: vertical; }
-      input[type="text"]::placeholder, textarea::placeholder { color: var(--ink-3); }
+      input[type="text"]::placeholder, input[type="email"]::placeholder, input[type="password"]::placeholder, textarea::placeholder { color: var(--ink-3); }
       select option, select optgroup { background: var(--surface-2); color: var(--ink); }
       .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
       @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
@@ -534,10 +535,11 @@
       #voiceCard { order: 4; }
       #startBar { order: 5; }
       #savedCard { order: 6; }
-      #intelCard { order: 7; }
-      #rightsCard { order: 8; }
-      #archiveCard { order: 9; }
-      #creationCard { order: 10; }
+      #submissionsCard { order: 7; }
+      #intelCard { order: 8; }
+      #rightsCard { order: 9; }
+      #archiveCard { order: 10; }
+      #creationCard { order: 11; }
       .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 4px; }
       .how-step {
         display: flex; gap: 10px; align-items: flex-start;
@@ -620,6 +622,45 @@
         .start-bar .start-hint { flex-basis: 100%; }
         .start-bar .btn.primary { min-width: 0; width: 100%; }
       }
+
+      /* ---------- Guest photo step ---------- */
+      .guest-photos-card { max-width: 760px; margin: 24px auto 0; }
+      .guest-photos-card h1 {
+        font-family: "Barlow Condensed", sans-serif; font-weight: 700; text-transform: uppercase;
+        font-size: clamp(30px, 5vw, 42px); line-height: 1.02; margin: 0 0 8px;
+      }
+      .guest-photos-card .btn-row { margin-top: 18px; }
+      .guest-photos-card .btn.primary { min-height: 54px; font-size: 17px; }
+
+      /* ---------- Submissions inbox (owner version only) ---------- */
+      .inbox-list { list-style: none; margin: 0; padding: 0; }
+      .inbox-item { border-bottom: 1px solid var(--line); }
+      .inbox-item:last-child { border-bottom: none; }
+      .inbox-open {
+        display: flex; gap: 12px; align-items: center; width: 100%; text-align: left;
+        background: none; border: none; color: var(--ink); font: inherit;
+        padding: 13px 4px; cursor: pointer;
+      }
+      .inbox-open:hover { background: var(--surface-2); }
+      .inbox-open .i-main { flex: 1; min-width: 0; }
+      .inbox-open .i-name { font-weight: 700; font-size: 16.5px; line-height: 1.3; }
+      .inbox-open .i-sub { color: var(--ink-2); font-size: 13.5px; line-height: 1.45; margin-top: 2px; }
+      .inbox-open .i-chev { color: var(--ink-3); font-size: 20px; flex: none; }
+      .inbox-detail { margin-top: 18px; border-top: 2px solid var(--accent); padding-top: 18px; }
+      .inbox-detail h3 {
+        font-family: "Barlow Condensed", sans-serif; font-size: 24px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .03em; margin: 0 0 4px; line-height: 1.15;
+      }
+      .inbox-detail h4 {
+        font-family: "Barlow Condensed", sans-serif; font-size: 18px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .05em; margin: 22px 0 8px;
+      }
+      .inbox-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 560px) { .inbox-photos { grid-template-columns: 1fr; } }
+      .inbox-photos figure { margin: 0; }
+      .inbox-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); }
+      .inbox-photos figcaption { color: var(--ink-2); font-size: 13.5px; margin-top: 7px; line-height: 1.45; }
+      .inbox-photos .btn { margin-top: 8px; }
 
       @media print {
         body { background: #fff; }
@@ -1232,12 +1273,37 @@
         </div>
       </section>
 
+      <!-- ============ VIEW: GUEST PHOTOS (end of guest interview) ============ -->
+      <section id="view-photos" class="hidden">
+        <div class="card guest-photos-card">
+          <h1>Add photos for your article</h1>
+          <p class="sub">Last step before your interview is sent to DAOS. Add up to 12 photos for the magazine piece — the first one runs as the cover photo, and you can pick a different cover or add captions. Photos go only to DAOS, with your interview.</p>
+          <ul class="photo-list" id="guestPhotoList"></ul>
+          <input type="file" id="guestPhotoInput" accept="image/*" multiple class="hidden" />
+          <div class="btn-row">
+            <button class="btn" id="addGuestPhotoBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15-5-5L5 21"/></svg>
+              Upload photos
+            </button>
+          </div>
+          <p class="voice-hint" id="guestPhotoHint">No photos yet — you can skip this step, but a cover photo makes the piece.</p>
+          <div class="note warn" style="margin-top:16px;">
+            <strong>Please don't close this page yet.</strong> Your interview is still only on this device until you tap Send and DAOS confirms it has been received.
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="skipPhotosBtn" type="button">Skip photos</button>
+            <span class="spacer"></span>
+            <button class="btn primary" id="sendInterviewBtn" type="button">Send interview to DAOS</button>
+          </div>
+        </div>
+      </section>
+
       <!-- ============ VIEW: GUEST SENT TO DAOS ============ -->
       <section id="view-sent" class="hidden">
         <div class="card sent-card">
           <div class="sent-icon sending" id="sentIcon" aria-hidden="true"></div>
           <h1 class="sent-title" id="sentTitle">Sending your interview to DAOS</h1>
-          <p class="sent-text" id="sentText">Your audio interview and transcript are being sent directly to DAOS. Please keep this page open until you see the confirmation.</p>
+          <p class="sent-text" id="sentText">Your audio interview, transcript, and photos are being sent directly to DAOS. Please keep this page open until you see the confirmation.</p>
           <div class="bar" id="sentProgress" role="progressbar" aria-label="Sending progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <i id="sentBar"></i>
           </div>
@@ -1367,7 +1433,9 @@
       var SUPABASE_URL = "https://hsgbmrtpwnyqkmfnveaz.supabase.co";
       var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzZ2JtcnRwd255cWttZm52ZWF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NDQ4NTcsImV4cCI6MjEwOTQyMDg1N30.UMb6rqV35IM16_Tu8HLDrrct0DNaDZdtIi29FsMe6fA";
       var pendingGuestSubmission = null;
-      var guestSubmissionState = "idle"; /* idle | sending | failed | sent */
+      var guestSubmissionState = "idle"; /* idle | photos | sending | failed | sent */
+      var audioCleanInfo = null; /* silence-cut result for the current session audio */
+      var cleanedSessionRef = null; /* blob already cleaned — never clean twice */
       if (GUEST_MODE) {
         settings.mode = "audio";
         settings.videoRec = false;
@@ -1381,12 +1449,12 @@
       }
       function applyGuestCopy() {
         if (!GUEST_MODE) return;
-        $("step3Label").textContent = "Sent";
-        $("setupLede").textContent = "Your DAOS Magazine audio interview, guided by an AI voice. Answer out loud, one question at a time. When you finish, your interview is sent directly to DAOS.";
+        $("step3Label").textContent = "Finish";
+        $("setupLede").textContent = "Your DAOS Magazine audio interview, guided by an AI voice. Answer out loud, one question at a time. At the end you can add photos for your article, then your interview is sent directly to DAOS.";
         $("howStep2Title").textContent = "Sound check";
         $("howStep2Text").textContent = "Choose the voice, then check your microphone.";
-        $("howStep3Title").textContent = "Answer & send";
-        $("howStep3Text").textContent = "The AI asks — you just talk. Sent directly to DAOS at the end.";
+        $("howStep3Title").textContent = "Answer, photos & send";
+        $("howStep3Text").textContent = "The AI asks — you just talk. Add photos at the end, then it sends to DAOS.";
         $("guestCardTitle").textContent = "Step 1 — About you";
         $("guestCardSub").textContent = "Your name becomes the headline of your DAOS Magazine article.";
         $("guestNameLabel").textContent = "Your full name *";
@@ -1397,7 +1465,7 @@
         var blankOption = $("qset").querySelector('option[value="blank"]');
         if (blankOption) blankOption.remove();
         $("voiceTitle").textContent = "Step 2 — Sound check";
-        $("voiceSub").textContent = "This is an audio interview — your camera stays off. Choose the interviewer's voice and run the sound check. Then tap Start below — the AI voice asks each question and you just talk. Your interview is sent directly to DAOS when you finish.";
+        $("voiceSub").textContent = "This is an audio interview — your camera stays off. Choose the interviewer's voice and run the sound check. Then tap Start below — the AI voice asks each question and you just talk. At the end you can add photos, then your interview is sent directly to DAOS.";
         $("audioModeText").textContent = "Microphone only — camera stays off. Your interview is sent directly to DAOS.";
         $("answerLabel").innerHTML = "Your answer <small>— edit it if needed before moving on</small>";
         $("micTestPlayback").removeAttribute("controls");
@@ -1508,7 +1576,7 @@
         if (hint) hint.textContent = !named
           ? "Step 1: enter " + (GUEST_MODE ? "your name" : "the guest's name") + " above to start."
           : !hasQ ? (GUEST_MODE ? "Pick a category above to load your questions." : "Add at least one question above.")
-          : GUEST_MODE ? "Ready when you are — tap Start, answer out loud, and your interview will be sent directly to DAOS."
+          : GUEST_MODE ? "Ready when you are — tap Start, answer out loud, add photos at the end, and your interview will be sent directly to DAOS."
           : "Ready when you are — tap Start and answer out loud.";
       }
 
@@ -1576,7 +1644,7 @@
           ? "Check voice, camera & microphone"
           : "Check voice & microphone";
         var note = GUEST_MODE
-          ? "<strong>Sent directly to DAOS:</strong> your camera stays off. When you finish, your audio interview and transcript are sent directly to DAOS. Please keep this page open until you see the confirmation."
+          ? "<strong>Sent directly to DAOS:</strong> your camera stays off. When you finish, you can add photos for your article, then your audio interview, transcript, and photos are sent directly to DAOS. Please keep this page open until you see the confirmation."
           : settings.videoRec
           ? "<strong>Private by design:</strong> recording and transcription happen on this device — nothing is uploaded. Download your interview at the end to keep it."
           : "<strong>Private by design:</strong> the camera stays off, and recording and transcription happen on this device — nothing is uploaded. Download your interview at the end to keep it.";
@@ -3319,10 +3387,11 @@
       });
 
       /* ================= View switching ================= */
-      var views = { setup: $("view-setup"), interview: $("view-interview"), article: $("view-article"), sent: $("view-sent") };
+      var views = { setup: $("view-setup"), interview: $("view-interview"), article: $("view-article"), photos: $("view-photos"), sent: $("view-sent") };
       var steps = [$("step1"), $("step2"), $("step3")];
       function show(view) {
         if (GUEST_MODE && view === "article") view = "sent";
+        if (!GUEST_MODE && (view === "photos" || view === "sent")) view = "article";
         Object.keys(views).forEach(function (k) { views[k].classList.toggle("hidden", k !== view); });
         var idx = view === "setup" ? 0 : view === "interview" ? 1 : 2;
         var guestLocked = GUEST_MODE && guestSubmissionState !== "idle";
@@ -3343,6 +3412,7 @@
         if (state.started) show("interview");
       });
       steps[2].addEventListener("click", function () {
+        if (GUEST_MODE && guestSubmissionState === "photos") { show("photos"); return; }
         if (GUEST_MODE && guestSubmissionState !== "idle") { show("sent"); return; }
         if (state.started) finishInterview(false);
       });
@@ -3371,15 +3441,15 @@
       var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
       if (!SR) {
         $("mic-note").innerHTML = GUEST_MODE
-          ? "<strong>Sent directly to DAOS:</strong> your camera stays off, and your audio interview is sent directly to DAOS when you finish. <strong>Heads up:</strong> this browser doesn't support live transcription (Chrome works best) — you can type or dictate answers with your keyboard's dictation key. Please keep this page open until you see the confirmation."
+          ? "<strong>Sent directly to DAOS:</strong> your camera stays off, and at the end you can add photos, then your audio interview is sent directly to DAOS. <strong>Heads up:</strong> this browser doesn't support live transcription (Chrome works best) — you can type or dictate answers with your keyboard's dictation key. Please keep this page open until you see the confirmation."
           : "<strong>Heads up:</strong> this browser doesn't support live transcription (Chrome works best). You can still record audio and type or dictate answers into the transcript box with your keyboard's dictation key.";
         $("mic-note").classList.add("warn");
       }
 
       $("startBtn").addEventListener("click", function () {
         if (GUEST_MODE && guestSubmissionState !== "idle") {
-          show("sent");
-          toast(guestSubmissionState === "sent" ? "Your interview has been sent to DAOS." : "Please finish sending this interview to DAOS first.");
+          show(guestSubmissionState === "photos" ? "photos" : "sent");
+          toast(guestSubmissionState === "sent" ? "Your interview has been sent to DAOS." : guestSubmissionState === "photos" ? "Add your photos, then tap Send interview to DAOS." : "Please finish sending this interview to DAOS first.");
           return;
         }
         primeMicChain();
@@ -3509,7 +3579,7 @@
         if (!GUEST_MODE && item.audioUrl) { pb.src = item.audioUrl; pb.volume = 1; pb.classList.remove("hidden"); }
         else { pb.removeAttribute("src"); pb.classList.add("hidden"); }
         $("nextBtn").textContent = i === total - 1
-          ? (GUEST_MODE ? "Done — send to DAOS" : "Done — finish interview")
+          ? (GUEST_MODE ? "Done — add photos & send" : "Done — finish interview")
           : "Done — next question";
         $("prevBtn").disabled = i === 0;
         renderSideList();
@@ -3771,8 +3841,14 @@
       });
 
       /* ---- Finish: closing line, stop the conversation recording, build ---- */
+      var finishingInterview = false;
       function finishInterview(withClosing) {
-        if (GUEST_MODE && guestSubmissionState !== "idle") { show("sent"); return; }
+        if (finishingInterview) return;
+        if (GUEST_MODE && guestSubmissionState !== "idle") {
+          show(guestSubmissionState === "photos" ? "photos" : "sent");
+          return;
+        }
+        finishingInterview = true;
         saveCurrent(false);
         cancelSpeech();
         stopRecording();
@@ -3800,16 +3876,29 @@
                before anything publishes. */
             scanClaims(true);
             if (GUEST_MODE) {
-              guestSubmissionState = "sending";
-              show("sent");
-              sendGuestSubmission();
+              /* Photo upload at the end, before anything sends. The
+                 interview stays on this device until the guest taps
+                 Send (or Skip photos) on the photo step. */
+              finishingInterview = false;
+              guestSubmissionState = "photos";
+              renderPhotoList();
+              show("photos");
               return;
             }
-            buildArticle(); /* fills the article, then syncSaved marks it finished */
-            show("article");
-            toast(state.savedDeleted
-              ? "Interview finished — download the package to keep it."
-              : "Interview saved ✓ — find it in Saved interviews.");
+            /* Cut the blank space between answers out of the full
+               audio before the article/download screen. If cleaning
+               fails for any reason the original recording is kept. */
+            setConvStatus("Cleaning up audio — cutting the blank space between answers…", "ready");
+            cleanSessionAudio(function (pct) {
+              setConvStatus("Cleaning up audio — cutting the blank space between answers… " + pct + "%", "ready");
+            }).then(function () {
+              finishingInterview = false;
+              buildArticle(); /* fills the article, then syncSaved marks it finished */
+              show("article");
+              toast(state.savedDeleted
+                ? "Interview finished — download the package to keep it."
+                : "Interview saved ✓ — find it in Saved interviews.");
+            });
           });
         }
         if (withClosing && settings.autoAsk && "speechSynthesis" in window) {
@@ -3818,10 +3907,233 @@
           speakText(
             "That was the last question. Thank you, " + (state.guest.name.split(/\s+/)[0] || state.guest.name) +
             ", for sitting down with DAOS Magazine. " +
-            (GUEST_MODE ? "I'm sending your interview directly to DAOS now." : "I'm building your article now."),
+            (GUEST_MODE ? "One last step: add photos for your article, then send your interview directly to DAOS." : "I'm building your article now."),
             go
           );
         } else go();
+      }
+
+      /* ---- Auto-cut blank space between answers ----
+         The full recording keeps rolling while the AI asks each
+         question, so it holds dead air between answers. Before the
+         audio is uploaded (guest) or downloaded/packaged (owner),
+         decode it, find the speech, and keep only the answers plus a
+         natural short pause (~0.44s) where a long silence was.
+         Leading/trailing silence is trimmed too. The tightened audio
+         is encoded as a compact mono MP3 (~64 kbps guest / 96 kbps
+         owner). Any failure at any step keeps the original recording
+         — an interview is never lost to the cleanup. */
+      function computeKeepSegments(rms, winSec, duration) {
+        if (!rms.length || duration < 1) return null;
+        var sorted = Array.prototype.slice.call(rms).sort(function (a, b) { return a - b; });
+        function pct(p) { return sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]; }
+        var noise = pct(0.15), speech = pct(0.95);
+        if (speech < 0.008) return null; /* near-silent recording — leave it alone */
+        var threshold = Math.max(0.0025, noise * 2.5, speech * 0.045);
+        threshold = Math.min(threshold, speech * 0.22);
+        /* Speech runs, merging gaps under 0.25s (breaths inside an answer). */
+        var runs = [], runStart = -1, lastActive = -1;
+        for (var i = 0; i < rms.length; i++) {
+          if (rms[i] >= threshold) {
+            if (runStart < 0) runStart = i;
+            lastActive = i;
+          } else if (runStart >= 0 && (i - lastActive) * winSec > 0.25) {
+            runs.push([runStart * winSec, (lastActive + 1) * winSec]);
+            runStart = -1; lastActive = -1;
+          }
+        }
+        if (runStart >= 0) runs.push([runStart * winSec, (lastActive + 1) * winSec]);
+        runs = runs.filter(function (r) { return r[1] - r[0] >= 0.06; });
+        if (!runs.length) return null;
+        /* Keep intervals: short pauses (<=0.8s) stay whole so speech
+           sounds natural; a longer silence is cut down to ~0.44s
+           (0.22s after one answer, 0.22s before the next). */
+        var keep = [];
+        runs.forEach(function (r, idx) {
+          if (idx === 0) {
+            keep.push([Math.max(0, r[0] - 0.25), Math.min(duration, r[1])]);
+            return;
+          }
+          var prev = runs[idx - 1];
+          var gap = r[0] - prev[1];
+          if (gap <= 0.8) {
+            keep[keep.length - 1][1] = Math.min(duration, r[1]);
+          } else {
+            keep[keep.length - 1][1] = Math.min(duration, prev[1] + 0.22);
+            keep.push([Math.max(0, r[0] - 0.22), Math.min(duration, r[1])]);
+          }
+        });
+        keep[keep.length - 1][1] = Math.min(duration, runs[runs.length - 1][1] + 0.25);
+        var kept = 0;
+        keep.forEach(function (k) { kept += k[1] - k[0]; });
+        return { segments: keep, keptSeconds: kept };
+      }
+      function mapCleanedTime(segments, t) {
+        var acc = 0;
+        for (var i = 0; i < segments.length; i++) {
+          var s = segments[i][0], e = segments[i][1];
+          if (t <= e) return acc + Math.max(0, t - s);
+          acc += e - s;
+        }
+        return acc;
+      }
+      function encodeMp3Mono(channel, sampleRate, kbps, onProgress) {
+        return new Promise(function (resolve, reject) {
+          if (typeof lamejs === "undefined" || !lamejs.Mp3Encoder) {
+            reject(new Error("mp3-encoder-unavailable"));
+            return;
+          }
+          var encoder;
+          try { encoder = new lamejs.Mp3Encoder(1, sampleRate, kbps); }
+          catch (e) { reject(e); return; }
+          var parts = [], block = 1152, pos = 0, blocksSinceYield = 0;
+          function step() {
+            try {
+              while (pos < channel.length) {
+                var end = Math.min(channel.length, pos + block);
+                var pcm = new Int16Array(end - pos);
+                for (var i = pos; i < end; i++) {
+                  var v = Math.max(-1, Math.min(1, channel[i]));
+                  pcm[i - pos] = v < 0 ? v * 0x8000 : v * 0x7fff;
+                }
+                var out = encoder.encodeBuffer(pcm);
+                if (out.length) parts.push(new Uint8Array(out));
+                pos = end;
+                if (++blocksSinceYield >= 120 && pos < channel.length) {
+                  blocksSinceYield = 0;
+                  if (onProgress) onProgress(pos / channel.length);
+                  setTimeout(step, 0); /* let the UI breathe on long interviews */
+                  return;
+                }
+              }
+              var tail = encoder.flush();
+              if (tail.length) parts.push(new Uint8Array(tail));
+              if (onProgress) onProgress(1);
+              resolve(new Blob(parts, { type: "audio/mpeg" }));
+            } catch (e) { reject(e); }
+          }
+          step();
+        });
+      }
+      async function cleanAudioBlob(blob, kbps, onProgress) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!blob || !AC || !OC || !blob.arrayBuffer) return null;
+        var ctx = null;
+        try { ctx = new AC({ sampleRate: 16000 }); } catch (e) { ctx = new AC(); }
+        var buffer;
+        try {
+          buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+        } finally {
+          if (ctx.close) { try { ctx.close(); } catch (e) {} }
+        }
+        var duration = buffer.duration;
+        if (!duration || duration < 2) return null;
+        /* Mono mixdown + RMS in 20ms windows. */
+        var chans = [];
+        for (var c = 0; c < buffer.numberOfChannels; c++) chans.push(buffer.getChannelData(c));
+        var winSamples = Math.max(1, Math.round(buffer.sampleRate * 0.02));
+        var winCount = Math.floor(buffer.length / winSamples);
+        var rms = new Float32Array(winCount);
+        for (var w = 0; w < winCount; w++) {
+          var sum = 0, base = w * winSamples;
+          for (var i = 0; i < winSamples; i++) {
+            var v = 0;
+            for (var ch = 0; ch < chans.length; ch++) v += chans[ch][base + i];
+            v /= chans.length;
+            sum += v * v;
+          }
+          rms[w] = Math.sqrt(sum / winSamples);
+        }
+        var plan = computeKeepSegments(rms, winSamples / buffer.sampleRate, duration);
+        if (!plan) return null;
+        var removed = duration - plan.keptSeconds;
+        if (removed < 0.75 || plan.keptSeconds < 1) {
+          return { cleaned: false, reason: "little-silence", originalDuration: duration,
+            duration: duration, removedSeconds: Math.max(0, removed), segments: plan.segments };
+        }
+        /* Render only the keep segments, back to back, at 16 kHz. */
+        var rate = 16000;
+        var offline;
+        try { offline = new OC(1, Math.ceil(plan.keptSeconds * rate), rate); }
+        catch (e) { rate = buffer.sampleRate; offline = new OC(1, Math.ceil(plan.keptSeconds * rate), rate); }
+        var when = 0;
+        plan.segments.forEach(function (seg) {
+          var src = offline.createBufferSource();
+          src.buffer = buffer;
+          var gain = offline.createGain();
+          var segDur = seg[1] - seg[0];
+          /* 6ms fades at each cut so joins never click. */
+          gain.gain.setValueAtTime(0, when);
+          gain.gain.linearRampToValueAtTime(1, when + Math.min(0.006, segDur / 2));
+          gain.gain.setValueAtTime(1, when + Math.max(0, segDur - 0.006));
+          gain.gain.linearRampToValueAtTime(0, when + segDur);
+          src.connect(gain);
+          gain.connect(offline.destination);
+          src.start(when, seg[0], segDur);
+          when += segDur;
+        });
+        var rendered = await offline.startRendering();
+        var mp3 = await encodeMp3Mono(rendered.getChannelData(0), rendered.sampleRate, kbps, onProgress);
+        if (!mp3 || !mp3.size) return null;
+        return { cleaned: true, blob: mp3, originalDuration: duration,
+          duration: plan.keptSeconds, removedSeconds: removed, segments: plan.segments };
+      }
+      /* Clean the current full-interview audio in place. Chapter
+         timestamps are remapped onto the cleaned timeline — except in
+         an owner video interview, where chapters mark the (uncut)
+         video file and stay put. Never rejects. */
+      function cleanSessionAudio(onProgress) {
+        if (!sessionBlob || cleanedSessionRef === sessionBlob) {
+          return Promise.resolve(audioCleanInfo);
+        }
+        var originalBlob = sessionBlob;
+        var originalDuration = sessionDuration;
+        return cleanAudioBlob(originalBlob, GUEST_MODE ? 64 : 96, onProgress)
+          .then(function (result) {
+            if (sessionBlob !== originalBlob) return audioCleanInfo; /* superseded */
+            if (!result || !result.cleaned) {
+              audioCleanInfo = {
+                cleaned: false,
+                original_duration_seconds: Math.round((result && result.originalDuration) || originalDuration || 0),
+                cleaned_duration_seconds: Math.round(originalDuration || 0),
+                removed_seconds: 0
+              };
+              cleanedSessionRef = originalBlob;
+              return audioCleanInfo;
+            }
+            sessionBlob = result.blob;
+            sessionDuration = result.duration;
+            sessionAccum = result.duration;
+            if (sessionUrl) URL.revokeObjectURL(sessionUrl);
+            sessionUrl = GUEST_MODE ? null : URL.createObjectURL(sessionBlob);
+            var remapChapters = GUEST_MODE || (state.mode || settings.mode) !== "video" || !videoBlob;
+            if (remapChapters) {
+              chapters = chapters.map(function (ch) {
+                return { t: Math.round(mapCleanedTime(result.segments, ch.t) * 10) / 10, label: ch.label };
+              });
+            }
+            audioCleanInfo = {
+              cleaned: true,
+              original_duration_seconds: Math.round(result.originalDuration),
+              cleaned_duration_seconds: Math.round(result.duration),
+              removed_seconds: Math.round(result.removedSeconds),
+              chapters_remapped: remapChapters
+            };
+            cleanedSessionRef = sessionBlob;
+            return audioCleanInfo;
+          })
+          .catch(function (err) {
+            if (window.console && console.error) console.error("Interviewr audio cleanup failed — keeping original", err);
+            audioCleanInfo = {
+              cleaned: false,
+              original_duration_seconds: Math.round(originalDuration || 0),
+              cleaned_duration_seconds: Math.round(originalDuration || 0),
+              removed_seconds: 0
+            };
+            cleanedSessionRef = originalBlob;
+            return audioCleanInfo;
+          });
       }
 
       /* ---- Guest submission: audio + transcript go only to DAOS ----
@@ -3858,7 +4170,7 @@
             ". Your interview has been sent directly to DAOS. You can close this page now."
           : stage === "failed"
             ? "Check your connection, then tap Retry. Your interview is still on this device for now — please don't close this page until it sends."
-            : "Your audio interview and transcript are being sent directly to DAOS. Please keep this page open until you see the confirmation.";
+            : "Your audio interview, transcript, and photos are being sent directly to DAOS. Please keep this page open until you see the confirmation.";
         $("sentWarning").classList.toggle("hidden", stage === "sent");
         $("sentWarning").innerHTML = stage === "failed"
           ? "<strong>Please don't close this page yet.</strong> DAOS has not confirmed receipt, and closing now could lose the interview."
@@ -3948,8 +4260,21 @@
           release_record: releaseText(),
           claims: JSON.parse(JSON.stringify(state.intel.claims || [])),
           article: articleMeta,
+          audio_cleaning: audioCleanInfo ? JSON.parse(JSON.stringify(audioCleanInfo)) : null,
+          photos: articlePhotos.map(function (photo, i) {
+            return {
+              path: submissionId + "/" + photoFilename(i),
+              filename: photoFilename(i),
+              caption: photo.caption || "",
+              cover: i === 0,
+              mime_type: photo.file.type || "application/octet-stream",
+              size_bytes: photo.file.size
+            };
+          }),
+          cover_photo_path: articlePhotos.length ? submissionId + "/" + photoFilename(0) : null,
           photo_captions: articlePhotos.map(function (photo, i) {
             return {
+              path: submissionId + "/" + photoFilename(i),
               filename: photoFilename(i),
               caption: photo.caption || "",
               cover: i === 0
@@ -3962,6 +4287,13 @@
           audioBlob: audioBlob,
           audioPath: audioPath,
           audioUploaded: !audioBlob,
+          photos: articlePhotos.map(function (photo, i) {
+            return {
+              file: photo.file,
+              path: submissionId + "/" + photoFilename(i),
+              uploaded: false
+            };
+          }),
           rowInserted: false,
           row: {
             guest_name: state.guest.name,
@@ -3983,6 +4315,8 @@
         $("nowQ").textContent = "";
         $("qlist-side").innerHTML = "";
         $("playback").removeAttribute("src");
+        $("guestPhotoList").innerHTML = "";
+        $("photoList").innerHTML = "";
         return pending;
       }
       function supabaseHeaders(extra) {
@@ -4008,33 +4342,48 @@
           throw err;
         });
       }
-      async function uploadGuestAudio(pending) {
-        if (pending.audioUploaded) return;
-        setGuestSendUI("sending", "Uploading your audio interview to DAOS…", 55);
-        var encodedPath = pending.audioPath.split("/").map(encodeURIComponent).join("/");
+      async function uploadGuestFile(path, blob, label) {
+        var encodedPath = path.split("/").map(encodeURIComponent).join("/");
         var response = await fetchWithTimeout(
           SUPABASE_URL + "/storage/v1/object/interviewr-submissions/" + encodedPath,
           {
             method: "POST",
             headers: supabaseHeaders({
-              "Content-Type": (pending.audioBlob.type || "application/octet-stream").split(";")[0],
+              "Content-Type": (blob.type || "application/octet-stream").split(";")[0],
               "Cache-Control": "3600",
               "x-upsert": "false"
             }),
-            body: pending.audioBlob
+            body: blob
           },
           300000
         );
         if (!response.ok) {
           var errorText = await response.text().catch(function () { return ""; });
           /* A retry after a lost response can meet the file it already
-             uploaded. That object is the submission audio, so continue
-             to the row instead of trapping the guest on Retry. */
+             uploaded. That object is this submission's file, so
+             continue instead of trapping the guest on Retry. */
           if (!(response.status === 409 && /already exists|duplicate/i.test(errorText))) {
-            throw new Error("Audio upload failed (" + response.status + "): " + errorText);
+            throw new Error(label + " upload failed (" + response.status + "): " + errorText);
           }
         }
+      }
+      async function uploadGuestAudio(pending) {
+        if (pending.audioUploaded) return;
+        setGuestSendUI("sending", "Uploading your audio interview to DAOS…", 45);
+        await uploadGuestFile(pending.audioPath, pending.audioBlob, "Audio");
         pending.audioUploaded = true;
+      }
+      async function uploadGuestPhotos(pending) {
+        var total = pending.photos.length;
+        for (var i = 0; i < total; i++) {
+          var photo = pending.photos[i];
+          if (photo.uploaded) continue;
+          setGuestSendUI("sending",
+            "Uploading your photos to DAOS… " + (i + 1) + " of " + total,
+            55 + Math.round(((i + 1) / total) * 23));
+          await uploadGuestFile(photo.path, photo.file, "Photo");
+          photo.uploaded = true;
+        }
       }
       async function insertGuestSubmission(pending) {
         if (pending.rowInserted) return;
@@ -4081,6 +4430,7 @@
         $("qlist-side").innerHTML = "";
         $("playback").removeAttribute("src");
         $("articlePaper").innerHTML = "";
+        $("guestPhotoList").innerHTML = "";
         loadSet($("qset").value);
         validateSetup();
         renderSavedList();
@@ -4090,10 +4440,21 @@
         if (!GUEST_MODE || guestSubmissionState === "sent") return;
         guestSubmissionState = "sending";
         show("sent");
-        setGuestSendUI("sending", "Preparing your audio and transcript…", 16);
+        setGuestSendUI("sending", "Preparing your audio and transcript…", 10);
         try {
+          if (!pendingGuestSubmission) {
+            /* Cut the blank space between answers before anything
+               uploads; chapter times in the payload then match the
+               cleaned audio. Failure keeps the original recording. */
+            setGuestSendUI("sending", "Cleaning up audio — cutting the blank space between answers…", 14);
+            await cleanSessionAudio(function (frac) {
+              setGuestSendUI("sending", "Cleaning up audio — cutting the blank space between answers…",
+                14 + Math.round(frac * 18));
+            });
+          }
           var pending = prepareGuestSubmission();
           await uploadGuestAudio(pending);
+          await uploadGuestPhotos(pending);
           await insertGuestSubmission(pending);
           var guestFirstName = pending.guestFirstName;
           guestSubmissionState = "sent";
@@ -4102,7 +4463,7 @@
           show("sent");
         } catch (err) {
           guestSubmissionState = "failed";
-          var pct = pendingGuestSubmission && pendingGuestSubmission.audioUploaded ? 84 : 45;
+          var pct = pendingGuestSubmission && pendingGuestSubmission.audioUploaded ? 70 : 40;
           setGuestSendUI("failed", "Couldn't send yet — check your connection and tap Retry.", pct);
           show("sent");
           if (window.console && console.error) console.error("Interviewr guest submission failed", err);
@@ -4590,6 +4951,8 @@
           sessionChunks = [];
           sessionAccum = 0;
           sessionDuration = 0;
+          audioCleanInfo = null;
+          cleanedSessionRef = null;
           sessionTrack = recorderAudioTrack();
           if (!sessionTrack) return;
           try { sessionRecorder = makeAudioRecorder(new MediaStream([sessionTrack])); }
@@ -4828,6 +5191,11 @@
                 ? "No video captured — the camera may have been blocked. The full interview audio below has the whole interview in one file — "
                 : "The whole interview in one continuous audio file — ") +
               fmtTime(sessionDuration) + " · " + Math.max(1, Math.round(sessionBlob.size / 1024)) + " KB." +
+              (audioCleanInfo && audioCleanInfo.cleaned
+                ? " Blank space between answers was automatically cut (" +
+                  fmtTime(audioCleanInfo.original_duration_seconds) + " → " +
+                  fmtTime(audioCleanInfo.cleaned_duration_seconds) + ")."
+                : "") +
               (settings.loudClear ? " The questions played at full volume live; the answers are loud and clear, with a quiet beat while each question played." : "") +
               " It's in Saved interviews while Interviewr is open — download the package to keep it for good."
             : settings.fullRec
@@ -5060,8 +5428,9 @@
         else if (articlePhotos[i] && articlePhotos[i].file.type === "image/png") ext = "png";
         return "photo-" + (i + 1) + "." + ext;
       }
-      function renderPhotoList() {
-        var ul = $("photoList");
+      var guestPhotosBusy = false;
+      function renderPhotoListInto(ul, hint, isGuest) {
+        if (!ul) return;
         ul.innerHTML = "";
         articlePhotos.forEach(function (photo, i) {
           var li = document.createElement("li");
@@ -5069,7 +5438,7 @@
           li.innerHTML =
             '<img src="' + photo.url + '" alt="" />' +
             '<div class="photo-meta">' +
-            '<p class="pname">' + (i === 0 ? '<span class="cover-tag">Cover</span>' : "") + esc(photo.file.name) + "</p>" +
+            '<p class="pname">' + (i === 0 ? '<span class="cover-tag">Cover</span>' : "") + esc(photo.file.name || ("Photo " + (i + 1))) + "</p>" +
             '<input type="text" placeholder="Caption (optional)" aria-label="Caption for photo ' + (i + 1) + '" value="' + esc(photo.caption) + '" />' +
             '<div class="photo-actions">' +
             (i > 0 ? '<button class="btn small" type="button" data-act="cover">Use as cover</button>' : "") +
@@ -5077,8 +5446,7 @@
             "</div></div>";
           li.querySelector("input").addEventListener("input", function () {
             photo.caption = this.value;
-            renderArticle();
-            syncSaved();
+            if (!GUEST_MODE) { renderArticle(); syncSaved(); }
           });
           li.querySelectorAll("button[data-act]").forEach(function (btn) {
             btn.addEventListener("click", function () {
@@ -5090,30 +5458,131 @@
                 articlePhotos.splice(i, 1);
               }
               renderPhotoList();
-              renderArticle();
+              if (!GUEST_MODE) renderArticle();
             });
           });
           ul.appendChild(li);
         });
-        $("photoHint").textContent = articlePhotos.length
-          ? articlePhotos.length + (articlePhotos.length === 1 ? " photo" : " photos") + " added — the first runs as the cover image. Add captions so the magazine can credit and describe each shot."
-          : "No photos yet — the article exports fine without them, but a cover photo makes the piece.";
+        if (hint) {
+          hint.textContent = guestPhotosBusy
+            ? "Preparing your photos…"
+            : articlePhotos.length
+              ? articlePhotos.length + (articlePhotos.length === 1 ? " photo" : " photos") + " added — the first runs as the cover image. Add captions so the magazine can credit and describe each shot."
+              : isGuest
+                ? "No photos yet — you can skip this step, but a cover photo makes the piece."
+                : "No photos yet — the article exports fine without them, but a cover photo makes the piece.";
+        }
+      }
+      /* One photo list, two homes: the owner's article screen and the
+         guest's end-of-interview photo step. */
+      function renderPhotoList() {
+        renderPhotoListInto($("photoList"), $("photoHint"), false);
+        renderPhotoListInto($("guestPhotoList"), $("guestPhotoHint"), true);
+        var skip = $("skipPhotosBtn");
+        if (skip) skip.textContent = articlePhotos.length ? "Send without photos" : "Skip photos";
+        ["addGuestPhotoBtn", "skipPhotosBtn", "sendInterviewBtn"].forEach(function (id) {
+          var b = $(id);
+          if (b) b.disabled = guestPhotosBusy;
+        });
         syncSaved();
+      }
+      /* Guest photos are resized/compressed before upload (max 1600px
+         long edge, JPEG ~0.82) so a dozen phone photos stay small on
+         free storage. If a photo can't be decoded here (some HEIC
+         files), the original is sent as-is rather than dropped. */
+      function compressGuestPhoto(file) {
+        function drawToJpeg(source, width, height) {
+          var scale = Math.min(1, 1600 / Math.max(width, height));
+          var w = Math.max(1, Math.round(width * scale));
+          var h = Math.max(1, Math.round(height * scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(source, 0, 0, w, h);
+          return new Promise(function (resolve) {
+            if (canvas.toBlob) canvas.toBlob(resolve, "image/jpeg", 0.82);
+            else resolve(null);
+          }).then(function (blob) {
+            if (!blob) return file;
+            if (scale === 1 && blob.size > file.size * 1.2) return file;
+            var name = (file.name || "photo").replace(/\.[a-z0-9]+$/i, "") + ".jpg";
+            try { return new File([blob], name, { type: "image/jpeg" }); }
+            catch (e) {
+              try { Object.defineProperty(blob, "name", { value: name }); } catch (e2) {}
+              return blob;
+            }
+          });
+        }
+        if (window.createImageBitmap) {
+          return createImageBitmap(file, { imageOrientation: "from-image" })
+            .catch(function () { return createImageBitmap(file); })
+            .then(function (bmp) {
+              return drawToJpeg(bmp, bmp.width, bmp.height).then(function (out) {
+                if (bmp.close) bmp.close();
+                return out;
+              });
+            })
+            .catch(function () { return file; });
+        }
+        return new Promise(function (resolve) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            drawToJpeg(img, img.naturalWidth, img.naturalHeight).then(function (out) {
+              URL.revokeObjectURL(url);
+              resolve(out);
+            });
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+          img.src = url;
+        });
+      }
+      async function addPhotos(files, isGuest) {
+        var added = 0, skipped = 0;
+        if (isGuest) { guestPhotosBusy = true; renderPhotoList(); }
+        for (var i = 0; i < files.length; i++) {
+          var file = files[i];
+          if (articlePhotos.length >= MAX_PHOTOS) { skipped++; continue; }
+          if (file.type && file.type.indexOf("image/") !== 0) { skipped++; continue; }
+          var stored = isGuest ? await compressGuestPhoto(file) : file;
+          articlePhotos.push({ file: stored, url: URL.createObjectURL(stored), caption: "" });
+          added++;
+          if (isGuest) renderPhotoList();
+        }
+        if (isGuest) guestPhotosBusy = false;
+        if (added) {
+          renderPhotoList();
+          if (!GUEST_MODE) renderArticle();
+          toast(added + (added === 1 ? " photo" : " photos") + (isGuest ? " added — they'll be sent to DAOS with your interview." : " added to the article."));
+        } else if (isGuest) renderPhotoList();
+        if (skipped) toast("Some files were skipped — images only, up to " + MAX_PHOTOS + " photos.");
       }
       $("addPhotoBtn").addEventListener("click", function () { $("photoInput").click(); });
       $("photoInput").addEventListener("change", function () {
         var files = Array.prototype.slice.call(this.files || []);
         this.value = "";
-        var added = 0, skipped = 0;
-        files.forEach(function (file) {
-          if (articlePhotos.length >= MAX_PHOTOS) { skipped++; return; }
-          if (file.type && file.type.indexOf("image/") !== 0) { skipped++; return; }
-          articlePhotos.push({ file: file, url: URL.createObjectURL(file), caption: "" });
-          added++;
-        });
-        if (added) { renderPhotoList(); renderArticle(); toast(added + (added === 1 ? " photo" : " photos") + " added to the article."); }
-        if (skipped) toast("Some files were skipped — images only, up to " + MAX_PHOTOS + " photos.");
+        addPhotos(files, false);
       });
+      /* Guest photo step: upload, skip, or send — all roads lead to
+         the same send, and the guest keeps no copy either way. */
+      $("addGuestPhotoBtn").addEventListener("click", function () { $("guestPhotoInput").click(); });
+      $("guestPhotoInput").addEventListener("change", function () {
+        var files = Array.prototype.slice.call(this.files || []);
+        this.value = "";
+        addPhotos(files, true);
+      });
+      function guestSendFromPhotos(withPhotos) {
+        if (!GUEST_MODE || guestSubmissionState !== "photos" || guestPhotosBusy) return;
+        if (!withPhotos && articlePhotos.length) {
+          articlePhotos.forEach(function (photo) { URL.revokeObjectURL(photo.url); });
+          articlePhotos = [];
+          renderPhotoList();
+        }
+        guestSubmissionState = "sending";
+        show("sent");
+        sendGuestSubmission();
+      }
+      $("skipPhotosBtn").addEventListener("click", function () { guestSendFromPhotos(false); });
+      $("sendInterviewBtn").addEventListener("click", function () { guestSendFromPhotos(true); });
 
       function renderAudioList() {
         var ul = $("audioList");
@@ -5138,6 +5607,7 @@
       }
       function audioExt(blob) {
         if (!blob || !blob.type) return "webm";
+        if (blob.type.indexOf("mpeg") > -1 || blob.type.indexOf("mp3") > -1) return "mp3";
         if (blob.type.indexOf("mp4") > -1) return "m4a";
         if (blob.type.indexOf("ogg") > -1) return "ogg";
         return "webm";
@@ -5217,6 +5687,12 @@
         if (videoBlob) lines.push("Full interview video (one file): " + videoFilename() + " — " + fmtTime(videoDuration) + " (in the export package)");
         if (sessionBlob) lines.push("Full interview audio (one file): " + fmtTime(sessionDuration) +
           (GUEST_MODE ? " (submitted to DAOS)" : " (audio file in the export package)"));
+        if (audioCleanInfo && audioCleanInfo.cleaned) {
+          lines.push("Audio cleanup: blank space between answers was automatically cut (" +
+            fmtTime(audioCleanInfo.original_duration_seconds) + " → " +
+            fmtTime(audioCleanInfo.cleaned_duration_seconds) + ")." +
+            (audioCleanInfo.chapters_remapped ? " Chapter times match the cleaned audio." : ""));
+        }
         if (chapters.length) {
           lines.push("Chapters:");
           chapters.forEach(function (ch) { lines.push("  " + fmtChapter(ch.t) + " " + ch.label); });
@@ -5421,6 +5897,7 @@
           content: { titles: state.content.titles, captions: state.content.captions },
           sessionBlob: sessionBlob,
           sessionDuration: sessionDuration,
+          audioCleanInfo: audioCleanInfo ? JSON.parse(JSON.stringify(audioCleanInfo)) : null,
           videoBlob: videoBlob,
           videoDuration: videoDuration,
           videoFormat: settings.videoFormat,
@@ -5616,8 +6093,12 @@
           new Promise(function (resolve) { stopSessionRecording(resolve); }),
           new Promise(function (resolve) { stopVideoRecording(resolve); })
         ]).then(function () {
-          syncSaved();
-          if (cb) cb();
+          if (GUEST_MODE) { syncSaved(); if (cb) cb(); return; }
+          toast("Cleaning up audio — cutting the blank space between answers…");
+          cleanSessionAudio().then(function () {
+            syncSaved();
+            if (cb) cb();
+          });
         });
       }
 
@@ -5681,6 +6162,8 @@
         setMode(entry.mode);
         sessionBlob = entry.sessionBlob;
         sessionDuration = entry.sessionDuration || 0;
+        audioCleanInfo = entry.audioCleanInfo || null;
+        cleanedSessionRef = audioCleanInfo && audioCleanInfo.cleaned ? sessionBlob : null;
         sessionAccum = sessionDuration;
         sessionChunks = [];
         sessionUrl = sessionBlob ? URL.createObjectURL(sessionBlob) : null;
@@ -5745,6 +6228,7 @@
         stopTrack(videoTrack); videoTrack = null;
         clearInterval(sessionTick);
         sessionChunks = []; sessionBlob = null; sessionDuration = 0; sessionAccum = 0;
+        audioCleanInfo = null; cleanedSessionRef = null;
         if (sessionUrl) { URL.revokeObjectURL(sessionUrl); sessionUrl = null; }
         videoChunks = []; videoBlob = null; videoDuration = 0; videoAccum = 0;
         if (videoUrl) { URL.revokeObjectURL(videoUrl); videoUrl = null; }
@@ -5778,6 +6262,355 @@
         syncSuppressed = false;
         updateSavedBanner();
       }
+
+      /* ================= Submissions inbox (owner only) =================
+         Built and wired ONLY in Jake's own version — in guest mode
+         this card is never created, linked, or mentioned. Jake signs
+         in with his DAOS account (Supabase Auth); the session token
+         lives in sessionStorage for this tab only. Rows and files
+         are read with that token — the bucket is private and guests
+         (anon) cannot read anything back. */
+      if (!GUEST_MODE) (function buildSubmissionsInbox() {
+        var card = document.createElement("div");
+        card.className = "card owner-only";
+        card.id = "submissionsCard";
+        card.innerHTML =
+          "<h2>Submissions</h2>" +
+          '<p class="sub">Interviews guests sent to DAOS — audio, transcript, article, and photos. Sign in with your DAOS account to open them. Only you can read these.</p>' +
+          '<div id="inboxSignIn">' +
+            '<div class="grid2">' +
+              '<div class="field"><label class="f" for="inboxEmail">Email</label>' +
+              '<input type="email" id="inboxEmail" autocomplete="username" placeholder="you@example.com" /></div>' +
+              '<div class="field"><label class="f" for="inboxPassword">Password</label>' +
+              '<input type="password" id="inboxPassword" autocomplete="current-password" placeholder="Your DAOS account password" /></div>' +
+            "</div>" +
+            '<div class="btn-row"><button class="btn primary" id="inboxSignInBtn" type="button">Sign in to submissions</button></div>' +
+          "</div>" +
+          '<div id="inboxMain" class="hidden">' +
+            '<div class="btn-row" style="margin-bottom:12px;">' +
+              '<button class="btn small" id="inboxRefreshBtn" type="button">Refresh</button>' +
+              '<span class="spacer"></span>' +
+              '<span class="rec-status" id="inboxWho"></span>' +
+              '<button class="btn small" id="inboxSignOutBtn" type="button">Sign out</button>' +
+            "</div>" +
+            '<ul class="inbox-list" id="inboxList"></ul>' +
+            '<div class="inbox-detail hidden" id="inboxDetail"></div>' +
+          "</div>" +
+          '<p class="voice-hint" id="inboxStatus" aria-live="polite"></p>';
+        var savedCard = $("savedCard");
+        savedCard.parentNode.insertBefore(card, savedCard.nextSibling);
+
+        var SESSION_KEY = "interviewr-owner-session";
+        var session = null;
+        var inboxRows = [];
+        var detailUrls = [];
+        try {
+          var raw = sessionStorage.getItem(SESSION_KEY);
+          if (raw) session = JSON.parse(raw);
+        } catch (e) { session = null; }
+
+        function setStatus(msg) { $("inboxStatus").textContent = msg || ""; }
+        function saveSession() {
+          try {
+            if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+            else sessionStorage.removeItem(SESSION_KEY);
+          } catch (e) {}
+        }
+        function renderAuth() {
+          $("inboxSignIn").classList.toggle("hidden", !!session);
+          $("inboxMain").classList.toggle("hidden", !session);
+          $("inboxWho").textContent = session && session.email ? session.email : "";
+          if (!session) {
+            $("inboxList").innerHTML = "";
+            $("inboxDetail").classList.add("hidden");
+            $("inboxDetail").innerHTML = "";
+          }
+        }
+        function authHeaders(extra) {
+          var headers = {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: "Bearer " + (session ? session.access_token : SUPABASE_ANON_KEY)
+          };
+          Object.keys(extra || {}).forEach(function (k) { headers[k] = extra[k]; });
+          return headers;
+        }
+        async function refreshSession() {
+          if (!session || !session.refresh_token) return false;
+          var res = await fetchWithTimeout(
+            SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token",
+            {
+              method: "POST",
+              headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+              body: JSON.stringify({ refresh_token: session.refresh_token })
+            }, 30000);
+          if (!res.ok) return false;
+          var data = await res.json();
+          if (!data.access_token) return false;
+          session.access_token = data.access_token;
+          if (data.refresh_token) session.refresh_token = data.refresh_token;
+          session.expires_at = data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600));
+          saveSession();
+          return true;
+        }
+        async function inboxFetch(url, options) {
+          options = options || {};
+          if (session && session.expires_at && session.expires_at * 1000 < Date.now() + 30000) {
+            await refreshSession();
+          }
+          var opts = { method: options.method || "GET", headers: authHeaders(options.headers) };
+          if (options.body) opts.body = options.body;
+          var res = await fetchWithTimeout(url, opts, options.timeout || 60000);
+          if (res.status === 401 && await refreshSession()) {
+            opts.headers = authHeaders(options.headers);
+            res = await fetchWithTimeout(url, opts, options.timeout || 60000);
+          }
+          return res;
+        }
+        function rowPayload(row) {
+          var p = row && row.payload;
+          if (typeof p === "string") { try { p = JSON.parse(p); } catch (e) { p = {}; } }
+          return p || {};
+        }
+        function rowDate(row) {
+          var p = rowPayload(row);
+          var v = row.created_at || p.submitted_at || row.submitted_at;
+          var d = v ? new Date(v) : null;
+          return d && !isNaN(d) ? d : null;
+        }
+        function fmtInboxDate(d) {
+          return d ? d.toLocaleString("en-US", {
+            month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"
+          }) : "";
+        }
+        async function loadSubmissions() {
+          if (!session) return;
+          setStatus("Loading submissions…");
+          try {
+            var res = await inboxFetch(
+              SUPABASE_URL + "/rest/v1/interviewr_submissions?select=*&order=created_at.desc&limit=100");
+            if (!res.ok) {
+              /* Older table shape without created_at — sort here instead. */
+              res = await inboxFetch(
+                SUPABASE_URL + "/rest/v1/interviewr_submissions?select=*&limit=100");
+            }
+            if (res.status === 401 || res.status === 403) {
+              session = null; saveSession(); renderAuth();
+              setStatus("Your sign-in expired — sign in again to see submissions.");
+              return;
+            }
+            if (!res.ok) throw new Error("list failed (" + res.status + ")");
+            inboxRows = await res.json();
+            if (!Array.isArray(inboxRows)) inboxRows = [];
+            inboxRows.sort(function (a, b) {
+              return (rowDate(b) || 0) - (rowDate(a) || 0);
+            });
+            renderList();
+            setStatus(inboxRows.length
+              ? inboxRows.length + (inboxRows.length === 1 ? " submission" : " submissions") + " — tap one to open it."
+              : "No submissions yet. When a guest finishes an interview, it lands here.");
+          } catch (e) {
+            if (window.console && console.error) console.error("Interviewr inbox load failed", e);
+            setStatus("Couldn't load submissions — check your connection and tap Refresh.");
+          }
+        }
+        function renderList() {
+          var ul = $("inboxList");
+          ul.innerHTML = "";
+          inboxRows.forEach(function (row) {
+            var p = rowPayload(row);
+            var guest = p.guest || {};
+            var name = row.guest_name || guest.name || "Unnamed guest";
+            var dur = p.duration_seconds || (p.audio && p.audio.duration_seconds) || 0;
+            var photos = (p.photos || p.photo_captions || []).length;
+            var bits = [
+              row.category || guest.category || "",
+              guest.org || "",
+              fmtInboxDate(rowDate(row)),
+              dur ? fmtTime(dur) : "",
+              photos ? photos + (photos === 1 ? " photo" : " photos") : "",
+              p.audio_cleaning && p.audio_cleaning.cleaned
+                ? "blank space cut (" + fmtTime(p.audio_cleaning.original_duration_seconds) +
+                  " → " + fmtTime(p.audio_cleaning.cleaned_duration_seconds) + ")"
+                : ""
+            ].filter(Boolean).join(" · ");
+            var li = document.createElement("li");
+            li.className = "inbox-item";
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "inbox-open";
+            btn.innerHTML =
+              '<span class="i-main"><span class="i-name">' + esc(name) + "</span>" +
+              (bits ? '<span class="i-sub" style="display:block;">' + esc(bits) + "</span>" : "") +
+              '</span><span class="i-chev" aria-hidden="true">›</span>';
+            btn.addEventListener("click", function () { openSubmission(row); });
+            li.appendChild(btn);
+            ul.appendChild(li);
+          });
+        }
+        async function fetchStorageBlob(path) {
+          var encoded = path.split("/").map(encodeURIComponent).join("/");
+          var res = await inboxFetch(
+            SUPABASE_URL + "/storage/v1/object/interviewr-submissions/" + encoded,
+            { timeout: 300000 });
+          if (!res.ok) throw new Error("download failed (" + res.status + ")");
+          return res.blob();
+        }
+        function detailUrl(blob) {
+          var url = URL.createObjectURL(blob);
+          detailUrls.push(url);
+          return url;
+        }
+        async function openSubmission(row) {
+          detailUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+          detailUrls = [];
+          var p = rowPayload(row);
+          var guest = p.guest || {};
+          var name = row.guest_name || guest.name || "Unnamed guest";
+          var dur = p.duration_seconds || (p.audio && p.audio.duration_seconds) || 0;
+          var audioPath = row.audio_path || (p.audio && p.audio.path) || null;
+          var photos = (p.photos && p.photos.length ? p.photos : p.photo_captions) || [];
+          var box = $("inboxDetail");
+          box.classList.remove("hidden");
+          var meta = [
+            row.category || guest.category || "", guest.org || "",
+            fmtInboxDate(rowDate(row)), dur ? fmtTime(dur) : ""
+          ].filter(Boolean).join(" · ");
+          box.innerHTML =
+            "<h3>" + esc(row.title || name) + "</h3>" +
+            '<p class="sub">' + esc(meta) + "</p>" +
+            '<div id="inboxAudio"></div>' +
+            (photos.length ? "<h4>Photos</h4>" + '<div class="inbox-photos" id="inboxPhotos"></div>' : "") +
+            (row.article ? "<h4>Article</h4>" + '<pre class="record">' + esc(row.article) + "</pre>" : "") +
+            (row.transcript ? "<h4>Transcript</h4>" + '<pre class="record">' + esc(row.transcript) + "</pre>" : "") +
+            (p.release_record ? "<h4>Release record</h4>" + '<pre class="record">' + esc(p.release_record) + "</pre>" : "") +
+            '<div class="btn-row"><button class="btn small" id="inboxCloseBtn" type="button">Close</button></div>';
+          $("inboxCloseBtn").addEventListener("click", function () {
+            box.classList.add("hidden");
+            box.innerHTML = "";
+            detailUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+            detailUrls = [];
+          });
+          box.scrollIntoView({ behavior: "smooth", block: "start" });
+          /* Audio + photos come from the private bucket with Jake's
+             token — nothing here is reachable without sign-in. */
+          var audioBox = $("inboxAudio");
+          if (audioPath) {
+            audioBox.innerHTML = '<p class="voice-hint">Loading audio…</p>';
+            try {
+              var audioBlob = await fetchStorageBlob(audioPath);
+              var filename = (p.audio && p.audio.filename) ||
+                (slugify(name) + "." + audioExt(audioBlob));
+              audioBox.innerHTML = "";
+              var player = document.createElement("audio");
+              player.controls = true;
+              player.src = detailUrl(audioBlob);
+              audioBox.appendChild(player);
+              var dl = document.createElement("button");
+              dl.type = "button"; dl.className = "btn";
+              dl.textContent = "Download audio (" + filename + ")";
+              dl.addEventListener("click", function () { download(filename, audioBlob); });
+              audioBox.appendChild(dl);
+            } catch (e) {
+              audioBox.innerHTML = '<p class="voice-hint">Couldn\'t load the audio file — tap Refresh and open this submission again.</p>';
+            }
+          } else {
+            audioBox.innerHTML = '<p class="voice-hint">No audio file came with this submission.</p>';
+          }
+          var photoBox = $("inboxPhotos");
+          if (photoBox) {
+            for (var i = 0; i < photos.length; i++) {
+              (function (photo, idx) {
+                var fig = document.createElement("figure");
+                var caption = photo.caption || "";
+                fig.innerHTML =
+                  (photo.cover ? '<span class="cover-tag">Cover</span>' : "") +
+                  '<p class="voice-hint">Loading photo ' + (idx + 1) + "…</p>" +
+                  (caption ? "<figcaption>" + esc(caption) + "</figcaption>" : "");
+                photoBox.appendChild(fig);
+                if (!photo.path) {
+                  fig.querySelector("p").textContent = "Caption only — no photo file was sent with this submission.";
+                  return;
+                }
+                fetchStorageBlob(photo.path).then(function (blob) {
+                  var img = document.createElement("img");
+                  img.src = detailUrl(blob);
+                  img.alt = caption || name;
+                  fig.insertBefore(img, fig.querySelector("figcaption"));
+                  fig.querySelector("p").remove();
+                  var dl = document.createElement("button");
+                  dl.type = "button"; dl.className = "btn small";
+                  dl.textContent = "Download photo";
+                  dl.addEventListener("click", function () {
+                    download(photo.filename || ("photo-" + (idx + 1) + ".jpg"), blob);
+                  });
+                  fig.appendChild(dl);
+                }).catch(function () {
+                  fig.querySelector("p").textContent = "Couldn't load this photo — tap Refresh and open the submission again.";
+                });
+              })(photos[i], i);
+            }
+          }
+        }
+        async function signIn() {
+          var email = $("inboxEmail").value.trim();
+          var password = $("inboxPassword").value;
+          if (!email || !password) { setStatus("Enter your email and password to sign in."); return; }
+          var btn = $("inboxSignInBtn");
+          btn.disabled = true;
+          setStatus("Signing in…");
+          try {
+            var res = await fetchWithTimeout(
+              SUPABASE_URL + "/auth/v1/token?grant_type=password",
+              {
+                method: "POST",
+                headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email, password: password })
+              }, 30000);
+            var data = await res.json().catch(function () { return {}; });
+            if (!res.ok || !data.access_token) {
+              setStatus("Sign-in didn't work — check the email and password for your DAOS account and try again.");
+              return;
+            }
+            session = {
+              access_token: data.access_token,
+              refresh_token: data.refresh_token || "",
+              expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+              email: (data.user && data.user.email) || email
+            };
+            saveSession();
+            $("inboxPassword").value = "";
+            renderAuth();
+            loadSubmissions();
+          } catch (e) {
+            setStatus("Couldn't reach the sign-in service — check your connection and try again.");
+          } finally {
+            btn.disabled = false;
+          }
+        }
+        async function signOut() {
+          var token = session && session.access_token;
+          session = null;
+          saveSession();
+          renderAuth();
+          setStatus("Signed out. Submissions stay private until you sign in again.");
+          if (token) {
+            try {
+              await fetchWithTimeout(SUPABASE_URL + "/auth/v1/logout", {
+                method: "POST",
+                headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token }
+              }, 15000);
+            } catch (e) {}
+          }
+        }
+        $("inboxSignInBtn").addEventListener("click", signIn);
+        $("inboxPassword").addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter") signIn();
+        });
+        $("inboxRefreshBtn").addEventListener("click", loadSubmissions);
+        $("inboxSignOutBtn").addEventListener("click", signOut);
+        renderAuth();
+        if (session) loadSubmissions();
+      })();
 
       /* ================= Creation record ================= */
       var CREATION_RECORD = [
@@ -6119,7 +6952,27 @@
         "the interview stays on the device with a Retry button and a",
         "do-not-close warning. After DAOS confirms receipt, the local",
         "copy is cleared. The creator's own version keeps video, saved",
-        "interviews, downloads, and every producer/owner tool unchanged."
+        "interviews, downloads, and every producer/owner tool unchanged.",
+        "",
+        "December 14, 2026 — creator's prompt, verbatim:",
+        "\"Photo upload at the end is gone, that needs to be put on there,",
+        "submissions inbox needs to only be shown on my end, also there is",
+        "blank space in between each answer can that be automatically cut",
+        "out?\"",
+        "Built the same day: (1) the guest version's end-of-interview photo",
+        "upload is back — up to 12 photos with captions and cover choice,",
+        "compressed on the phone (max 1600px, JPEG) and uploaded to the",
+        "creator's private bucket under the submission's folder, skippable,",
+        "guest keeps no copy; (2) a Submissions inbox exists only in the",
+        "creator's own version (never created or mentioned for guests) —",
+        "he signs in with his DAOS account and can list submissions, read",
+        "the transcript/article/release record, and play/download the audio",
+        "and photos from the private bucket; (3) blank space between",
+        "answers is automatically cut from the full audio before upload",
+        "(guest) or download/package (creator) — long silences become a",
+        "natural ~0.44s pause, leading/trailing silence is trimmed,",
+        "chapter times are remapped to the cleaned audio, and any failure",
+        "keeps the original recording."
       ].join("\n");
 
       if (!GUEST_MODE) $("recordText").textContent = CREATION_RECORD;
