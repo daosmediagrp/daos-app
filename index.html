@@ -5444,5 +5444,61 @@ window.addEventListener('hashchange',openDeepLink);
 openDeepLink();
 if ((window.location.hash || '').indexOf('#/card/') !== 0) maybeShowAppBanner('home');
 </script>
+<script>
+/* DAOS push registration — native app only, no-op on web.
+   Requires @capacitor/push-notifications in the native build.
+   Asks permission once after sign-in, saves the APNs token to Supabase push_tokens. */
+(function () {
+  function isNative() {
+    return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  }
+  async function registerPush() {
+    if (!isNative()) return;
+    var Push = window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+    if (!Push) return;
+    try {
+      var perm = await Push.checkPermissions();
+      if (perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') {
+        perm = await Push.requestPermissions();
+      }
+      if (perm.receive !== 'granted') return;
+      await Push.register();
+    } catch (e) { /* push is optional; never block the app */ }
+  }
+  function wire() {
+    if (!isNative()) return;
+    var Push = window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+    if (!Push) return;
+    Push.addListener('registration', async function (t) {
+      try {
+        if (!window.supabaseClient) return;
+        var sess = await window.supabaseClient.auth.getSession();
+        var user = sess && sess.data && sess.data.session && sess.data.session.user;
+        if (!user) return; // token is saved on next sign-in via registerPush()
+        await window.supabaseClient.from('push_tokens').upsert(
+          { user_id: user.id, token: t.value, platform: 'ios', updated_at: new Date().toISOString() },
+          { onConflict: 'token' }
+        );
+      } catch (e) {}
+    });
+    Push.addListener('pushNotificationActionPerformed', function (a) {
+      var url = a && a.notification && a.notification.data && a.notification.data.url;
+      if (url) window.location.href = url;
+    });
+    // Register after sign-in (moment of value), and on launch if already signed in.
+    if (window.supabaseClient && window.supabaseClient.auth) {
+      window.supabaseClient.auth.onAuthStateChange(function (event) {
+        if (event === 'SIGNED_IN') registerPush();
+      });
+      window.supabaseClient.auth.getSession().then(function (s) {
+        if (s && s.data && s.data.session) registerPush();
+      });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();
+
+</script>
 </body>
 </html>
